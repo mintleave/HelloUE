@@ -1,0 +1,23 @@
+# UE 生成的中间文件
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# VS 生成的用户文件
+.vs/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.user
+
+# 打包产物
+Builds/
+Packaged/
+
+# 系统
+Thumbs.db
+.DS_Store

@@ -1,0 +1,13 @@
+# 学习工作区根目录忽略项
+# （HelloUE/ 内部有它自己的 .gitignore，这里的规则会叠加生效）
+
+# 编辑器临时文件
+*.swp
+*~
+.vscode/
+.idea/
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
