@@ -7,6 +7,8 @@
 
 ASpinningCube::ASpinningCube()
 {
+	UE_LOG(LogHelloUE, Warning, TEXT("ctor: %s"), *GetName());
+
 	// 默认 Actor 不参与 Tick，必须显式打开
 	PrimaryActorTick.bCanEverTick = true;
 
@@ -16,6 +18,8 @@ ASpinningCube::ASpinningCube()
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Root);
 	Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+
+	Rotator = CreateDefaultSubobject<URotatorComponent>(TEXT("Rotator"));
 
 	// ConstructorHelpers 只能在构造函数里用
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -37,8 +41,6 @@ void ASpinningCube::BeginPlay()
 void ASpinningCube::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-
-	AddActorLocalRotation(FRotator(0.f, RotationSpeed * DeltaSeconds, 0.f));
 
 	FVector NewLocation = BaseLocation;
 	NewLocation.Z += FMath::Sin(GetWorld()->GetTimeSeconds() * BobSpeed) * BobAmplitude;

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "RotatorComponent.h"
 #include "SpinningCube.generated.h"
 
 UCLASS()
@@ -25,11 +26,11 @@ public:
 	FVector BaseLocation;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello")
-	float RotationSpeed = 90.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello")
 	float BobAmplitude = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello")
 	float BobSpeed = 2.f;
+
+	UPROPERTY(VisibleAnywhere, Category = "Hello")
+	TObjectPtr<URotatorComponent> Rotator;
 };
