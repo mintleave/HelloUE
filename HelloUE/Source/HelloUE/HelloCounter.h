@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
@@ -21,4 +21,6 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Hello")
 	FString ToDisplayText() const;
+
+	virtual void BeginDestroy() override;
 };
