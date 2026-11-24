@@ -5,7 +5,7 @@
 #include "HelloPlayerState.generated.h"
 
 /**
- * W4 D3：单个玩家的状态。
+ * W4 D3/D4：单个玩家的状态。
  * 名字、分数、击杀数这类"属于某个人"的数据放这里。
  */
 UCLASS()
@@ -20,5 +20,5 @@ public:
 	int32 Kills = 0;
 
 	UFUNCTION(BlueprintCallable, Category = "Match")
-	void AddKill();
+	void AddKills(int32 Amount);
 };

@@ -5,8 +5,8 @@
 #include "HelloGameMode.generated.h"
 
 /**
- * W4 D3：GameMode 只放"规则"——生成谁、用什么状态类、胜负怎么判。
- * 它不保存"比赛剩余时间"或"某玩家得分"（那是 GameState / PlayerState 的事）。
+ * W4 D4：参数化的 GameMode。
+ * 数值用 EditDefaultsOnly 暴露出来，蓝图子类改默认值，关卡 World Settings 里选用哪个子类。
  */
 UCLASS()
 class HELLOUE_API AHelloGameMode : public AGameModeBase
@@ -16,10 +16,20 @@ class HELLOUE_API AHelloGameMode : public AGameModeBase
 public:
 	AHelloGameMode();
 
+	/** 比赛时长（秒） */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Match")
+	float MatchTime = 60.f;
+
+	/** 每次击杀加多少分 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Match")
+	int32 ScorePerKill = 1;
+
+	UFUNCTION()
+	void HandleMatchEnded();
+
 protected:
 	virtual void BeginPlay() override;
 
-	/** 演示用：每 2 秒给所有玩家加一次击杀 */
 	void AwardKill();
 
 	FTimerHandle ScoreTimer;

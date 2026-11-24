@@ -29,6 +29,8 @@ void AHelloGameState::Tick(float DeltaSeconds)
 	if (RemainingTime <= 0.f)
 	{
 		bFinished = true;
+		SetActorTickEnabled(false);
+		OnMatchEnded.Broadcast();
 		UE_LOG(LogHelloUE, Warning, TEXT("[GameState] 比赛结束"));
 	}
 }

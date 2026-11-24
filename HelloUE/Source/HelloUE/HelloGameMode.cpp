@@ -23,14 +23,21 @@ void AHelloGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 
-	UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] BeginPlay：规则生效，每 2 秒给玩家加一次击杀"));
+	// 把"规则里的数值"写给"状态类"
+	if (AHelloGameState* GS = GetGameState<AHelloGameState>())
+	{
+		GS->RemainingTime = MatchTime;
+		GS->OnMatchEnded.AddDynamic(this, &AHelloGameMode::HandleMatchEnded);
+	}
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] 规则生效：时长 %.0f 秒，每次击杀 +%d"),
+		MatchTime, ScorePerKill);
+
 	GetWorldTimerManager().SetTimer(ScoreTimer, this, &AHelloGameMode::AwardKill, 2.f, true);
 }
 
 void AHelloGameMode::AwardKill()
 {
-	UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] PlayerArray 里有 %d 个玩家"), GameState->PlayerArray.Num());
-
 	if (GameState == nullptr)
 	{
 		return;
@@ -40,7 +47,12 @@ void AHelloGameMode::AwardKill()
 	{
 		if (AHelloPlayerState* HelloPS = Cast<AHelloPlayerState>(PS))
 		{
-			HelloPS->AddKill();
+			HelloPS->AddKills(ScorePerKill);
 		}
 	}
+}
+
+void AHelloGameMode::HandleMatchEnded()
+{
+	GetWorldTimerManager().ClearTimer(ScoreTimer);
 }
