@@ -5,9 +5,12 @@
 #include "HelloPlayerController.generated.h"
 
 /**
- * W4 D2 实验台：观察 PlayerController 的职责
- *   - 它是输入的入口
- *   - 它决定"相机看谁"（ViewTarget）
+ * 玩家的控制器：
+ *   - 输入入口（引擎把按键派发给它，再由它分发给 Pawn 的输入组件）
+ *   - 相机管理（决定"看谁"：ViewTarget）
+ *
+ * 注意：PlayerController 必须保持 Tick 开启，
+ * 引擎的输入处理链 TickActor -> PlayerTick -> ProcessPlayerInput 挂在它上面。
  */
 UCLASS()
 class HELLOUE_API AHelloPlayerController : public APlayerController

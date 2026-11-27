@@ -12,8 +12,8 @@ class UInputAction;
 struct FInputActionValue;
 
 /**
- * W4 D5：可被玩家操作的角色。
- * Enhanced Input 最小闭环：映射上下文 + 两个动作 + 输入驱动 CharacterMovement。
+ * 可被玩家操作的角色。
+ * Enhanced Input：IMC 映射上下文 + IA_Move / IA_Look + AddMovementInput。
  */
 UCLASS(Blueprintable)
 class HELLOUE_API AHelloCharacter : public ACharacter
@@ -27,7 +27,6 @@ public:
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-	/** 相机吊臂 */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hello")
 	TObjectPtr<USpringArmComponent> CameraBoom;
 
@@ -38,7 +37,7 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hello")
 	TObjectPtr<UStaticMeshComponent> Body;
 
-	// ---- 输入资产（默认从 /Game/Input/ 加载，也可以在这里手动指定）----
+	// ---- 输入资产（默认从 /Game/Input/ 加载，也可以在蓝图里手动指定）----
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputMappingContext> DefaultMappingContext;

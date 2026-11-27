@@ -83,11 +83,10 @@ void AHelloCharacter::BeginPlay()
 			if (DefaultMappingContext)
 			{
 				Subsystem->AddMappingContext(DefaultMappingContext, 0);
-				UE_LOG(LogHelloUE, Warning, TEXT("[Character] 已添加输入映射上下文"));
 			}
 			else
 			{
-				UE_LOG(LogHelloUE, Error, TEXT("[Character] 没有输入映射上下文，检查 /Game/Input/IMC_Default"));
+				UE_LOG(LogHelloUE, Error, TEXT("[Character] 缺少输入映射上下文，检查 /Game/Input/IMC_Default"));
 			}
 		}
 	}
@@ -124,10 +123,6 @@ void AHelloCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	{
 		EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AHelloCharacter::LookInput);
 	}
-
-	UE_LOG(LogHelloUE, Warning, TEXT("[Character] 输入绑定完成：Move=%s Look=%s"),
-		MoveAction ? TEXT("ok") : TEXT("missing"),
-		LookAction ? TEXT("ok") : TEXT("missing"));
 }
 
 void AHelloCharacter::MoveInput(const FInputActionValue& Value)
