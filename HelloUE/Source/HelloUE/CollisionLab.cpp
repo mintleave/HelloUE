@@ -24,9 +24,20 @@ ACollisionLab::ACollisionLab()
 	Mesh->SetRelativeScale3D(FVector(1.f, 1.f, 2.f));
 }
 
-void ACollisionLab::BeginPlay()
+void ACollisionLab::OnConstruction(const FTransform& Transform)
 {
-	Super::BeginPlay();
+	Super::OnConstruction(Transform);
+
+	// 编辑器里也会跑到这里：改 Mode 之后视口立刻更新碰撞响应
+	ApplyModeToCollision();
+}
+
+void ACollisionLab::ApplyModeToCollision()
+{
+	if (!Mesh)
+	{
+		return;
+	}
 
 	// 只改"对 Pawn 通道"的响应，其余通道保持默认
 	switch (Mode)
@@ -43,6 +54,13 @@ void ACollisionLab::BeginPlay()
 		Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 		break;
 	}
+}
+
+void ACollisionLab::BeginPlay()
+{
+	Super::BeginPlay();
+
+	ApplyModeToCollision();
 
 	Mesh->OnComponentBeginOverlap.AddDynamic(this, &ACollisionLab::HandleBeginOverlap);
 	Mesh->OnComponentEndOverlap.AddDynamic(this, &ACollisionLab::HandleEndOverlap);

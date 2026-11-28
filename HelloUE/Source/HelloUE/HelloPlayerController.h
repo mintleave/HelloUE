@@ -22,6 +22,13 @@ public:
 
 	virtual void BeginPlay() override;
 
+	/**
+	 * 控制台命令（W5 D2）：从摄像机往前打一条 1000cm 的射线。
+	 * PIE 里按 ~ 打开控制台，输入 TraceForward 回车。
+	 */
+	UFUNCTION(Exec)
+	void TraceForward();
+
 protected:
 	void SwitchViewToTarget();
 	void SwitchViewBack();

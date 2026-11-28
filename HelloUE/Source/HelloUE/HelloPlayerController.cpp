@@ -1,7 +1,11 @@
 ﻿#include "HelloPlayerController.h"
 
 #include "Camera/PlayerCameraManager.h"
+#include "CollisionQueryParams.h"
+#include "Engine/HitResult.h"
+#include "Engine/World.h"
 #include "EngineUtils.h"
+#include "DrawDebugHelpers.h"
 #include "GameFramework/Pawn.h"
 #include "SpinningCube.h"
 #include "HelloUE.h"
@@ -55,4 +59,39 @@ void AHelloPlayerController::SwitchViewBack()
 	APawn* MyPawn = GetPawn();
 	UE_LOG(LogHelloUE, Warning, TEXT("[PC] 切回自己的 Pawn：%s"), MyPawn ? *MyPawn->GetName() : TEXT("None"));
 	SetViewTargetWithBlend(MyPawn, 1.f, VTBlend_Cubic);
+}
+
+void AHelloPlayerController::TraceForward()
+{
+	// 1. 起点：摄像机（不是角色！角色眼睛可能在胶囊中心，视野对不上）
+	FVector ViewLocation;
+	FRotator ViewRotation;
+	GetPlayerViewPoint(ViewLocation, ViewRotation);
+
+	const FVector Start = ViewLocation;
+	const FVector End = Start + ViewRotation.Vector() * 1000.f;
+
+	// 2. 查询参数：第三个参数把自己的 Pawn 排除掉，
+	//    否则射线会从胶囊内部起步，立刻命中自己
+	FCollisionQueryParams Params(TEXT("TraceForward"), /*bTraceComplex=*/false, GetPawn());
+
+	// 3. 打一条单线：只关心第一个阻挡物，通道用 ECC_Visibility
+	FHitResult Hit;
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params);
+
+	// 4. 可视化：打中画绿线到命中点，没打中画满全程的红线
+	DrawDebugLine(GetWorld(), Start, bHit ? Hit.ImpactPoint : End,
+		bHit ? FColor::Green : FColor::Red, /*bPersistent=*/false, 2.f, 0, 2.f);
+
+	if (bHit)
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Trace] 命中 %s（组件 %s），距离 %.0f cm，通道 Visibility"),
+			Hit.GetActor() ? *Hit.GetActor()->GetName() : TEXT("?"),
+			Hit.GetComponent() ? *Hit.GetComponent()->GetName() : TEXT("?"),
+			Hit.Distance);
+	}
+	else
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Trace] 1000cm 内什么都没打到"));
+	}
 }

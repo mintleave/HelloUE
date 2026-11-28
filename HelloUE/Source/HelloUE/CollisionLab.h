@@ -29,6 +29,9 @@ public:
 
 	virtual void BeginPlay() override;
 
+	/** 编辑器里也会执行：放置/拖动/改属性时立刻重算碰撞响应 */
+	virtual void OnConstruction(const FTransform& Transform) override;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collision")
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
@@ -40,6 +43,9 @@ public:
 	FString Label = TEXT("Box");
 
 protected:
+	/** 把 Mode 落到 Mesh 的碰撞响应上；OnConstruction 和 BeginPlay 共用 */
+	void ApplyModeToCollision();
+
 	UFUNCTION()
 	void HandleBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep,
