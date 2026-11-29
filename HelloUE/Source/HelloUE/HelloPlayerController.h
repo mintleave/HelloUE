@@ -29,6 +29,18 @@ public:
 	UFUNCTION(Exec)
 	void TraceForward();
 
+	/**
+	 * 控制台命令（W5 D3）：用自定义通道 Interact 打一条 300cm 的射线，
+	 * 打中实现了 IInteractable 的物体就调用它的 OnInteract。
+	 * PIE 里按 ~ 输入 Interact。
+	 */
+	UFUNCTION(Exec)
+	void Interact();
+
+	/** 控制台命令：把关卡里每个 AInteractBox 的碰撞设置点一遍名（排错用） */
+	UFUNCTION(Exec)
+	void DumpInteractables();
+
 protected:
 	void SwitchViewToTarget();
 	void SwitchViewBack();
