@@ -48,6 +48,15 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> LookAction;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> InteractAction;
+
+	/**
+	 * 朝准星方向打一条交互射线，命中实现 IInteractable 的物体就触发交互。
+	 * 公开：PlayerController 的控制台命令也会转发到这里（调试后门）。
+	 */
+	void DoInteract();
+
 protected:
 	void MoveInput(const FInputActionValue& Value);
 	void LookInput(const FInputActionValue& Value);

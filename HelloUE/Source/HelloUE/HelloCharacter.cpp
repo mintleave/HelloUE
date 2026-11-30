@@ -1,10 +1,14 @@
 ﻿#include "HelloCharacter.h"
 
 #include "Camera/CameraComponent.h"
+#include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "DrawDebugHelpers.h"
+#include "Engine/HitResult.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -12,6 +16,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "Interactable.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
 
@@ -68,6 +73,16 @@ AHelloCharacter::AHelloCharacter()
 	{
 		LookAction = LookIA.Object;
 	}
+
+	static ConstructorHelpers::FObjectFinder<UInputAction> InteractIA(TEXT("/Game/Input/IA_Interact"));
+	if (InteractIA.Succeeded())
+	{
+		InteractAction = InteractIA.Object;
+	}
+	else
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Character] 没找到 /Game/Input/IA_Interact（新建资产后需要重启编辑器）"));
+	}
 }
 
 void AHelloCharacter::BeginPlay()
@@ -123,6 +138,14 @@ void AHelloCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	{
 		EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AHelloCharacter::LookInput);
 	}
+
+	if (InteractAction)
+	{
+		// 注意这里用的是 Started，不是 Triggered：
+		// Triggered 在按住的每一帧都会触发（移动要用这个），
+		// Started 只在"按下的那一瞬间"触发一次（交互要用这个）。
+		EIC->BindAction(InteractAction, ETriggerEvent::Started, this, &AHelloCharacter::DoInteract);
+	}
 }
 
 void AHelloCharacter::MoveInput(const FInputActionValue& Value)
@@ -140,4 +163,44 @@ void AHelloCharacter::LookInput(const FInputActionValue& Value)
 
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
+}
+
+void AHelloCharacter::DoInteract()
+{
+	// 起点用"眼睛"的视角：有控制器时就是相机（第三人称下在身后 400cm），
+	// 没控制器（比如被 AI 控制或还没被 Possess）就退回角色自己的位置/朝向。
+	FVector ViewLocation = GetActorLocation();
+	FRotator ViewRotation = GetActorRotation();
+	if (AController* MyController = GetController())
+	{
+		MyController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+	}
+
+	const FVector Start = ViewLocation;
+	const FVector End = Start + ViewRotation.Vector() * 800.f;
+
+	// 把自己排除掉，否则射线从自己身上起步
+	FCollisionQueryParams Params(TEXT("Interact"), /*bTraceComplex=*/false, this);
+
+	FHitResult Hit;
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_GameTraceChannel1, Params);
+
+	DrawDebugLine(GetWorld(), Start, bHit ? Hit.ImpactPoint : End,
+		bHit ? FColor::Yellow : FColor::Red, false, 1.5f, 0, 2.f);
+
+	if (!bHit || !Hit.GetActor())
+	{
+		UE_LOG(LogHelloUE, Verbose, TEXT("[Interact] 800cm 内没有可交互物"));
+		return;
+	}
+
+	AActor* HitActor = Hit.GetActor();
+	if (HitActor->Implements<UInteractable>())
+	{
+		IInteractable::Execute_OnInteract(HitActor, this);
+	}
+	else
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 打中了 %s，但它没实现 IInteractable"), *HitActor->GetName());
+	}
 }

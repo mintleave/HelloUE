@@ -9,6 +9,7 @@
 #include "EngineUtils.h"
 #include "DrawDebugHelpers.h"
 #include "GameFramework/Pawn.h"
+#include "HelloCharacter.h"
 #include "InteractBox.h"
 #include "Interactable.h"
 #include "SpinningCube.h"
@@ -108,55 +109,15 @@ void AHelloPlayerController::TraceForward()
 
 void AHelloPlayerController::Interact()
 {
-	FVector ViewLocation;
-	FRotator ViewRotation;
-	GetPlayerViewPoint(ViewLocation, ViewRotation);
-
-	const FVector Start = ViewLocation;
-	const FVector End = Start + ViewRotation.Vector() * 800.f;
-
-	FCollisionQueryParams Params(TEXT("Interact"), /*bTraceComplex=*/false, GetPawn());
-
-	// 注意通道：不是 Visibility，是我们自己定义的 Interact 通道
-	FHitResult Hit;
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_GameTraceChannel1, Params);
-
-	DrawDebugLine(GetWorld(), Start, bHit ? Hit.ImpactPoint : End,
-		bHit ? FColor::Yellow : FColor::Red, false, 2.f, 0, 3.f);
-
-	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 起点 %s → 终点 %s，命中=%s"),
-		*Start.ToCompactString(), *End.ToCompactString(), bHit ? TEXT("是") : TEXT("否"));
-
-	if (!bHit || !Hit.GetActor())
+	// 真正的交互逻辑已经搬到 AHelloCharacter::DoInteract()。
+	// 这里只保留一个"调试后门"：控制台命令转发给当前 Pawn。
+	if (AHelloCharacter* MyCharacter = Cast<AHelloCharacter>(GetPawn()))
 	{
-		// 交叉验证一：同一条线改用 Visibility 通道，看沿路到底有什么
-		FHitResult VisHit;
-		if (GetWorld()->LineTraceSingleByChannel(VisHit, Start, End, ECC_Visibility, Params))
-		{
-			UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 但 Visibility 通道命中了 %s（距离 %.0f cm）—— 说明路上的东西没对 Interact 通道响应"),
-				*VisHit.GetActor()->GetName(), VisHit.Distance);
-		}
-		else
-		{
-			UE_LOG(LogHelloUE, Warning, TEXT("[Interact] Visibility 通道同样一无所获 —— 你面前根本没东西（或者超出 800cm）"));
-		}
-
-		// 交叉验证二：把世界里所有 AInteractBox 都点一遍名
-		DumpInteractables();
-		return;
-	}
-
-	AActor* HitActor = Hit.GetActor();
-
-	// 接口检查：这个物体有没有实现 IInteractable？
-	if (HitActor->Implements<UInteractable>())
-	{
-		// 接口方法要用 Execute_ 前缀调用（它内部会去找 _Implementation）
-		IInteractable::Execute_OnInteract(HitActor, GetPawn());
+		MyCharacter->DoInteract();
 	}
 	else
 	{
-		UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 打中了 %s，但它没有实现 IInteractable"), *HitActor->GetName());
+		UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 当前 Pawn 不是 AHelloCharacter，无法交互"));
 	}
 }
 
