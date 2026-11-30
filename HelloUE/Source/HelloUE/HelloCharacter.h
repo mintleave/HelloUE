@@ -52,10 +52,20 @@ public:
 	TObjectPtr<UInputAction> InteractAction;
 
 	/**
+	 * 交互射线长度（cm）。注意起点是相机，第三人称下相机在身后 CameraBoom 的长度处，
+	 * 所以这个值 = 相机距离，实际有效范围要减掉臂长。
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello|Interact")
+	float InteractDistance = 800.f;
+
+	/**
 	 * 朝准星方向打一条交互射线，命中实现 IInteractable 的物体就触发交互。
 	 * 公开：PlayerController 的控制台命令也会转发到这里（调试后门）。
 	 */
 	void DoInteract();
+
+	/** 指定距离的交互（调试用，控制台命令 InteractDistance 会调它） */
+	void DoInteractWithDistance(float Distance);
 
 protected:
 	void MoveInput(const FInputActionValue& Value);

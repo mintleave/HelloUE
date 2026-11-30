@@ -121,6 +121,20 @@ void AHelloPlayerController::Interact()
 	}
 }
 
+void AHelloPlayerController::InteractDistance(float Distance)
+{
+	// Exec 函数可以带参数：控制台里写 InteractDistance 3000，
+	// UHT 生成的胶水代码会替我们把 "3000" 解析成 float。
+	if (AHelloCharacter* MyCharacter = Cast<AHelloCharacter>(GetPawn()))
+	{
+		MyCharacter->DoInteractWithDistance(Distance);
+	}
+	else
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[InteractDistance] 当前 Pawn 不是 AHelloCharacter"));
+	}
+}
+
 void AHelloPlayerController::DumpInteractables()
 {
 	const FVector PawnLoc = GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector;

@@ -167,6 +167,11 @@ void AHelloCharacter::LookInput(const FInputActionValue& Value)
 
 void AHelloCharacter::DoInteract()
 {
+	DoInteractWithDistance(InteractDistance);
+}
+
+void AHelloCharacter::DoInteractWithDistance(float Distance)
+{
 	// 起点用"眼睛"的视角：有控制器时就是相机（第三人称下在身后 400cm），
 	// 没控制器（比如被 AI 控制或还没被 Possess）就退回角色自己的位置/朝向。
 	FVector ViewLocation = GetActorLocation();
@@ -176,8 +181,10 @@ void AHelloCharacter::DoInteract()
 		MyController->GetPlayerViewPoint(ViewLocation, ViewRotation);
 	}
 
+	const float ClampedDistance = FMath::Clamp(Distance, 10.f, 100000.f);
+
 	const FVector Start = ViewLocation;
-	const FVector End = Start + ViewRotation.Vector() * 800.f;
+	const FVector End = Start + ViewRotation.Vector() * ClampedDistance;
 
 	// 把自己排除掉，否则射线从自己身上起步
 	FCollisionQueryParams Params(TEXT("Interact"), /*bTraceComplex=*/false, this);
@@ -190,7 +197,7 @@ void AHelloCharacter::DoInteract()
 
 	if (!bHit || !Hit.GetActor())
 	{
-		UE_LOG(LogHelloUE, Verbose, TEXT("[Interact] 800cm 内没有可交互物"));
+		UE_LOG(LogHelloUE, Verbose, TEXT("[Interact] %.0f cm 内没有可交互物"), ClampedDistance);
 		return;
 	}
 

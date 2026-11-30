@@ -37,6 +37,13 @@ public:
 	UFUNCTION(Exec)
 	void Interact();
 
+	/**
+	 * 调试命令：指定距离的交互，单位 cm。
+	 * 用法：InteractDistance 3000
+	 */
+	UFUNCTION(Exec)
+	void InteractDistance(float Distance);
+
 	/** 控制台命令：把关卡里每个 AInteractBox 的碰撞设置点一遍名（排错用） */
 	UFUNCTION(Exec)
 	void DumpInteractables();
