@@ -12,6 +12,7 @@
 #include "HelloCharacter.h"
 #include "InteractBox.h"
 #include "Interactable.h"
+#include "LifecycleLab.h"
 #include "SpinningCube.h"
 #include "HelloUE.h"
 
@@ -160,4 +161,43 @@ void AHelloPlayerController::DumpInteractables()
 	}
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[Dump] 关卡里共有 %d 个 AInteractBox"), Count);
+}
+
+void AHelloPlayerController::SpawnLifecycle()
+{
+	if (!GetWorld())
+	{
+		return;
+	}
+
+	// 生成在角色前方 300cm、高一点的位置，方便看见
+	FVector TargetLocation = FVector::ZeroVector;
+	if (APawn* MyPawn = GetPawn())
+	{
+		TargetLocation = MyPawn->GetActorLocation() + MyPawn->GetActorForwardVector() * 300.f + FVector(0.f, 0.f, 80.f);
+	}
+
+	FActorSpawnParameters Params;
+	// 目标位置可能和别的物体重叠，强制生成，不要因为"生成位置被占"而失败
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	ALifecycleLab* Spawned = GetWorld()->SpawnActor<ALifecycleLab>(
+		ALifecycleLab::StaticClass(), TargetLocation, FRotator::ZeroRotator, Params);
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[Life] SpawnActor 返回：%s"),
+		Spawned ? *Spawned->GetName() : TEXT("nullptr（生成失败）"));
+}
+
+void AHelloPlayerController::KillLifecycle()
+{
+	int32 Count = 0;
+	for (TActorIterator<ALifecycleLab> It(GetWorld()); It; ++It)
+	{
+		ALifecycleLab* Lab = *It;
+		UE_LOG(LogHelloUE, Warning, TEXT("[Life] 准备销毁 %s"), *Lab->GetName());
+		Lab->Destroy();
+		++Count;
+	}
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[Life] 共销毁 %d 个样本"), Count);
 }

@@ -48,6 +48,14 @@ public:
 	UFUNCTION(Exec)
 	void DumpInteractables();
 
+	/** W6 D1：在角色前方生成一个生命周期样本 */
+	UFUNCTION(Exec)
+	void SpawnLifecycle();
+
+	/** W6 D1：销毁关卡里所有生命周期样本 */
+	UFUNCTION(Exec)
+	void KillLifecycle();
+
 protected:
 	void SwitchViewToTarget();
 	void SwitchViewBack();
