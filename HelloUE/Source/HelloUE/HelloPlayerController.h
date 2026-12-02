@@ -56,6 +56,10 @@ public:
 	UFUNCTION(Exec)
 	void KillLifecycle();
 
+	/** W6 D2：给关卡里的 AComponentLab 运行时加一个组件 */
+	UFUNCTION(Exec)
+	void AddRuntimeComponent();
+
 protected:
 	void SwitchViewToTarget();
 	void SwitchViewBack();

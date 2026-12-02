@@ -7,8 +7,6 @@
 
 ASpinningCube::ASpinningCube()
 {
-	UE_LOG(LogHelloUE, Warning, TEXT("ctor: %s"), *GetName());
-
 	// 默认 Actor 不参与 Tick，必须显式打开
 	PrimaryActorTick.bCanEverTick = true;
 

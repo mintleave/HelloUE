@@ -3,6 +3,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "CollisionLab.h"
 #include "CollisionQueryParams.h"
+#include "ComponentLab.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -200,4 +201,22 @@ void AHelloPlayerController::KillLifecycle()
 	}
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[Life] 共销毁 %d 个样本"), Count);
+}
+void AHelloPlayerController::AddRuntimeComponent()
+{
+	int32 Found = 0;
+	for (TActorIterator<AComponentLab> It(GetWorld()); It; ++It)
+	{
+		It->AddRuntimeMesh();
+		++Found;
+	}
+
+	if (Found == 0)
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Comp] 关卡里没有 AComponentLab，先从 Place Actors 拖一个进来"));
+	}
+	else
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Comp] 已为 %d 个 AComponentLab 添加组件"), Found);
+	}
 }
