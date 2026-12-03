@@ -202,12 +202,27 @@ void AHelloCharacter::DoInteractWithDistance(float Distance)
 	}
 
 	AActor* HitActor = Hit.GetActor();
+
+	// ① 组件路径（推荐）：能力挂在组件上——扫一遍这个 Actor 身上的组件，
+	//    谁实现了 IInteractable 就交给谁。这样任何 Actor 挂上组件都能交互，
+	//    不需要为它写一行 C++。
+	TArray<UActorComponent*> Components;
+	HitActor->GetComponents(Components);
+	for (UActorComponent* Comp : Components)
+	{
+		if (Comp && Comp->Implements<UInteractable>())
+		{
+			IInteractable::Execute_OnInteract(Comp, this);
+			return;
+		}
+	}
+
+	// ② Actor 路径（旧写法）：能力直接写在 Actor 自己身上
 	if (HitActor->Implements<UInteractable>())
 	{
 		IInteractable::Execute_OnInteract(HitActor, this);
+		return;
 	}
-	else
-	{
-		UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 打中了 %s，但它没实现 IInteractable"), *HitActor->GetName());
-	}
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 打中了 %s，但它没有可交互的东西"), *HitActor->GetName());
 }

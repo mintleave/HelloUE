@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "InteractComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
 
@@ -26,20 +27,20 @@ AInteractBox::AInteractBox()
 	Mesh->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
 
 	Mesh->SetRelativeScale3D(FVector(0.5f, 0.5f, 0.5f));
+
+	// 能力组件：不占位置，只提供"能被交互"这件事
+	InteractComp = CreateDefaultSubobject<UInteractComponent>(TEXT("InteractComponent"));
 }
 
 void AInteractBox::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// Actor 上的 Label 同步给组件，日志里就能看出是哪个东西被交互了
+	if (InteractComp)
+	{
+		InteractComp->Label = Label;
+	}
+
 	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] %s 就绪，位置 %s"), *Label, *GetActorLocation().ToString());
-}
-
-void AInteractBox::OnInteract_Implementation(AActor* InInstigator)
-{
-	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] %s 被 %s 交互 —— 捡起来了"),
-		*Label, InInstigator ? *InInstigator->GetName() : TEXT("?"));
-
-	SetActorHiddenInGame(true);
-	SetActorEnableCollision(false);
 }

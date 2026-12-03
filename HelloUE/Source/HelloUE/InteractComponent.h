@@ -1,0 +1,37 @@
+﻿#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Interactable.h"
+#include "InteractComponent.generated.h"
+
+/**
+ * W6 D3：把"能交互"这件事做成组件。
+ *
+ * 关键点：组件自己实现了 IInteractable，所以
+ *   - 任何 Actor 只要挂上这个组件，就自动变成可交互物，**不用改那个 Actor 的类**
+ *   - 方块挂上、门挂上、拉杆挂上，都是同一份逻辑
+ *
+ * 这就是从"写类"升级到"写能力"。
+ */
+UCLASS(ClassGroup = (HelloUE), meta = (BlueprintSpawnableComponent), Blueprintable)
+class HELLOUE_API UInteractComponent : public UActorComponent, public IInteractable
+{
+	GENERATED_BODY()
+
+public:
+	UInteractComponent();
+
+	virtual void BeginPlay() override;
+
+	/** IInteractable 的实现：注意是 _Implementation 后缀 */
+	virtual void OnInteract_Implementation(AActor* InInstigator) override;
+
+	/** 日志里用来区分是哪一个 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interact")
+	FString Label = TEXT("可交互物");
+
+	/** 交互后是否"消失"（隐藏 + 关碰撞）。关门/开灯这类应该设成 false */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interact")
+	bool bConsumeOnInteract = true;
+};
