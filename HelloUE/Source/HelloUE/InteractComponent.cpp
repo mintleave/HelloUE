@@ -50,6 +50,10 @@ void UInteractComponent::OnInteract_Implementation(AActor* InInstigator)
 		InInstigator ? *InInstigator->GetName() : TEXT("?"),
 		bConsumeOnInteract ? TEXT(" —— 捡起来了") : TEXT(""));
 
+	// 先广播：宿主（门、灯、开关……）自己决定要做什么
+	OnInteracted.Broadcast(InInstigator);
+
+	// 再执行默认的"消费"行为：从世界里拿走
 	if (bConsumeOnInteract && MyOwner)
 	{
 		MyOwner->SetActorHiddenInGame(true);
