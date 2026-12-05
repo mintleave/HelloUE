@@ -6,6 +6,7 @@
 
 class UStaticMeshComponent;
 class UInteractComponent;
+class UPickupDataAsset;
 
 /**
  * 一个"可以被交互"的方块。
@@ -32,7 +33,14 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Interact")
 	TObjectPtr<UInteractComponent> InteractComp;
 
-	/** 日志里用来区分是哪一个（会同步到组件上） */
+	/** 日志里用来区分是哪一个（没填 PickupData 时用它） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interact")
 	FString Label = TEXT("可交互方块");
+
+	/**
+	 * 道具数据（W7 D1）。
+	 * 填了它，显示名和分数就从这里来——同一个 Actor 类可以做任意多种道具。
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
+	TObjectPtr<UPickupDataAsset> PickupData;
 };

@@ -3,6 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "InteractComponent.h"
+#include "PickupDataAsset.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
 
@@ -36,10 +37,26 @@ void AInteractBox::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Actor 上的 Label 同步给组件，日志里就能看出是哪个东西被交互了
-	if (InteractComp)
+	// 数据驱动：有数据就用数据的显示名，没有就退回手填的 Label
+	if (PickupData)
 	{
-		InteractComp->Label = Label;
+		if (InteractComp)
+		{
+			InteractComp->Label = PickupData->DisplayName.ToString();
+		}
+
+		UE_LOG(LogHelloUE, Warning, TEXT("[Pickup] %s 就绪：「%s」分数 %d"),
+			*GetName(), *PickupData->DisplayName.ToString(), PickupData->Score);
+	}
+	else
+	{
+		if (InteractComp)
+		{
+			InteractComp->Label = Label;
+		}
+
+		UE_LOG(LogHelloUE, Warning, TEXT("[Pickup] %s 没有指定 PickupData，先用手填的 Label「%s」"),
+			*GetName(), *Label);
 	}
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] %s 就绪，位置 %s"), *Label, *GetActorLocation().ToString());
