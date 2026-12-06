@@ -33,6 +33,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Interact")
 	TObjectPtr<UInteractComponent> InteractComp;
 
+	/** 交互发生时（由组件广播）→ 加收集分 */
+	UFUNCTION()
+	void HandleInteracted(AActor* InInstigator);
+
 	/** 日志里用来区分是哪一个（没填 PickupData 时用它） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interact")
 	FString Label = TEXT("可交互方块");

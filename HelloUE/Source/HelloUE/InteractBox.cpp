@@ -3,6 +3,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "InteractComponent.h"
+#include "GameFramework/Pawn.h"
+#include "HelloPlayerState.h"
 #include "PickupDataAsset.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
@@ -59,5 +61,29 @@ void AInteractBox::BeginPlay()
 			*GetName(), *Label);
 	}
 
-	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] %s 就绪，位置 %s"), *Label, *GetActorLocation().ToString());
+	// 订阅组件的广播：交互发生 → HandleInteracted → 给玩家加分
+	if (InteractComp)
+	{
+		InteractComp->OnInteracted.AddDynamic(this, &AInteractBox::HandleInteracted);
+	}
+}
+
+void AInteractBox::HandleInteracted(AActor* InInstigator)
+{
+	if (!PickupData)
+	{
+		return;
+	}
+
+	// 谁按的键，就给谁加分：Instigator → Pawn → PlayerState
+	APawn* Pawn = Cast<APawn>(InInstigator);
+	AHelloPlayerState* PS = Pawn ? Pawn->GetPlayerState<AHelloPlayerState>() : nullptr;
+
+	if (PS == nullptr)
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Pickup] %s 的交互者没有 AHelloPlayerState，加不了分"), *GetName());
+		return;
+	}
+
+	PS->AddCollectedScore(PickupData->Score);
 }
