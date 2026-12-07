@@ -27,6 +27,9 @@ public:
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	/** W7 D3：定期检查准星对准了什么（不是每帧） */
+	virtual void Tick(float DeltaSeconds) override;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hello")
 	TObjectPtr<USpringArmComponent> CameraBoom;
 
@@ -66,6 +69,21 @@ public:
 
 	/** 指定距离的交互（调试用，控制台命令 InteractDistance 会调它） */
 	void DoInteractWithDistance(float Distance);
+
+	/** 准星检测间隔（秒）。每帧做射线没必要，0.1 秒足够人眼察觉 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello|Interact")
+	float FocusCheckInterval = 0.1f;
+
+	/** 是否在命中的物体上方画名字（W8 会换成真 HUD） */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello|Interact")
+	bool bShowFocusDebug = true;
+
+private:
+	float FocusAccumulator = 0.f;
+	TWeakObjectPtr<AActor> FocusedActor;
+
+	/** 取一个 Actor 的可交互名字（优先用组件的 Label） */
+	FString GetInteractLabel(AActor* Actor) const;
 
 protected:
 	void MoveInput(const FInputActionValue& Value);

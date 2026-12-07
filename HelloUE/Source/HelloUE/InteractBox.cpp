@@ -2,16 +2,20 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "InteractComponent.h"
 #include "GameFramework/Pawn.h"
 #include "HelloPlayerState.h"
+#include "InteractComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "PickupDataAsset.h"
+#include "Sound/SoundBase.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
 
 AInteractBox::AInteractBox()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	// 平时不 Tick；只有"缩放着消失"那 0.25 秒才需要
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	SetRootComponent(Mesh);
@@ -64,6 +68,8 @@ void AInteractBox::BeginPlay()
 	// 订阅组件的广播：交互发生 → HandleInteracted → 给玩家加分
 	if (InteractComp)
 	{
+		// 消失这件事由 Actor 自己做（因为要做缩放动画），组件就别管了
+		InteractComp->bConsumeOnInteract = false;
 		InteractComp->OnInteracted.AddDynamic(this, &AInteractBox::HandleInteracted);
 	}
 }
@@ -86,4 +92,44 @@ void AInteractBox::HandleInteracted(AActor* InInstigator)
 	}
 
 	PS->AddCollectedScore(PickupData->Score);
+
+	// 音效（没配就不响）
+	if (PickupSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, PickupSound, GetActorLocation());
+	}
+
+	// 开始缩小动画
+	ShrinkStartScale = GetActorScale3D();
+	ShrinkElapsed = 0.f;
+	bIsShrinking = true;
+	SetActorTickEnabled(true);
+}
+
+void AInteractBox::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	if (!bIsShrinking)
+	{
+		return;
+	}
+
+	ShrinkElapsed += DeltaSeconds;
+	const float Duration = FMath::Max(ShrinkDuration, 0.01f);
+	const float Alpha = FMath::Clamp(ShrinkElapsed / Duration, 0.f, 1.f);
+
+	// 用 Alpha 做缓动：开头快、结尾慢，比线性更像"被吸走"
+	const float Eased = 1.f - FMath::Pow(1.f - Alpha, 3.f);
+	SetActorScale3D(FMath::Lerp(ShrinkStartScale, ShrinkStartScale * 0.01f, Eased));
+
+	if (Alpha >= 1.f)
+	{
+		bIsShrinking = false;
+		SetActorTickEnabled(false);      // 动画结束就关 Tick
+		SetActorHiddenInGame(true);
+		SetActorEnableCollision(false);
+
+		UE_LOG(LogHelloUE, Warning, TEXT("[Pickup] %s 已消失"), *GetName());
+	}
 }

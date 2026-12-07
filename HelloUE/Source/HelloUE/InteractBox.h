@@ -7,6 +7,7 @@
 class UStaticMeshComponent;
 class UInteractComponent;
 class UPickupDataAsset;
+class USoundBase;
 
 /**
  * 一个"可以被交互"的方块。
@@ -25,6 +26,9 @@ public:
 	AInteractBox();
 
 	virtual void BeginPlay() override;
+
+	/** W7 D3：只在"缩放着消失"的过程中开启，动画结束就关掉 */
+	virtual void Tick(float DeltaSeconds) override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Interact")
 	TObjectPtr<UStaticMeshComponent> Mesh;
@@ -47,4 +51,17 @@ public:
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
 	TObjectPtr<UPickupDataAsset> PickupData;
+
+	/** 缩小到消失用多久（秒）。0 表示瞬间消失 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup|Feedback")
+	float ShrinkDuration = 0.25f;
+
+	/** 拾取音效（可选，不填就不响） */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup|Feedback")
+	TObjectPtr<USoundBase> PickupSound;
+
+private:
+	bool bIsShrinking = false;
+	float ShrinkElapsed = 0.f;
+	FVector ShrinkStartScale = FVector::OneVector;
 };

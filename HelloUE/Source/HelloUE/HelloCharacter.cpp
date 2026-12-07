@@ -16,6 +16,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "InteractComponent.h"
 #include "Interactable.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
@@ -225,4 +226,79 @@ void AHelloCharacter::DoInteractWithDistance(float Distance)
 	}
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 打中了 %s，但它没有可交互的东西"), *HitActor->GetName());
+}
+
+void AHelloCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// 节流：0.1 秒查一次就够，没必要每帧打射线
+	FocusAccumulator += DeltaSeconds;
+	if (FocusAccumulator < FocusCheckInterval)
+	{
+		return;
+	}
+	FocusAccumulator = 0.f;
+
+	FVector ViewLocation = GetActorLocation();
+	FRotator ViewRotation = GetActorRotation();
+	if (AController* MyController = GetController())
+	{
+		MyController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+	}
+
+	const FVector End = ViewLocation + ViewRotation.Vector() * InteractDistance;
+	FCollisionQueryParams Params(TEXT("FocusCheck"), false, this);
+
+	FHitResult Hit;
+	AActor* NewFocus = nullptr;
+	if (GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_GameTraceChannel1, Params))
+	{
+		NewFocus = Hit.GetActor();
+	}
+
+	// 只在"换目标"的那一帧打日志，避免刷屏
+	if (NewFocus != FocusedActor.Get())
+	{
+		FocusedActor = NewFocus;
+		if (NewFocus)
+		{
+			UE_LOG(LogHelloUE, Warning, TEXT("[Focus] 准星对准：%s"), *GetInteractLabel(NewFocus));
+		}
+		else
+		{
+			UE_LOG(LogHelloUE, Verbose, TEXT("[Focus] 准星移开了"));
+		}
+	}
+
+	// 临时提示：在物体上方画一行字（W8 用真 HUD 替换）
+	if (bShowFocusDebug && FocusedActor.IsValid())
+	{
+		DrawDebugString(GetWorld(), FocusedActor->GetActorLocation() + FVector(0.f, 0.f, 70.f),
+			GetInteractLabel(FocusedActor.Get()), nullptr, FColor::Yellow, 0.15f, true, 1.2f);
+	}
+}
+
+FString AHelloCharacter::GetInteractLabel(AActor* Actor) const
+{
+	if (!Actor)
+	{
+		return FString();
+	}
+
+	TArray<UActorComponent*> Components;
+	Actor->GetComponents(Components);
+	for (UActorComponent* Comp : Components)
+	{
+		if (Comp && Comp->Implements<UInteractable>())
+		{
+			if (const UInteractComponent* InteractComp = Cast<UInteractComponent>(Comp))
+			{
+				return InteractComp->Label;
+			}
+			return Comp->GetClass()->GetName();
+		}
+	}
+
+	return Actor->GetName();
 }
