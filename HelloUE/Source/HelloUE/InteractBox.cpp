@@ -3,6 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
+#include "HelloGameState.h"
 #include "HelloPlayerState.h"
 #include "InteractComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -92,6 +93,12 @@ void AInteractBox::HandleInteracted(AActor* InInstigator)
 	}
 
 	PS->AddCollectedScore(PickupData->Score);
+
+	// 通知全局状态：又收集了一个（达标时它会结束比赛）
+	if (AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr)
+	{
+		GS->NotifyPickupCollected();
+	}
 
 	// 音效（没配就不响）
 	if (PickupSound)

@@ -24,6 +24,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Match")
 	int32 ScorePerKill = 1;
 
+	/** 收集多少个道具算通关（W7 D4） */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Match")
+	int32 PickupsToWin = 2;
+
 	UFUNCTION()
 	void HandleMatchEnded();
 

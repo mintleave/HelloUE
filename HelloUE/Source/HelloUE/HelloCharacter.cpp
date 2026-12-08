@@ -14,6 +14,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "HelloGameState.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InteractComponent.h"
@@ -173,6 +174,16 @@ void AHelloCharacter::DoInteract()
 
 void AHelloCharacter::DoInteractWithDistance(float Distance)
 {
+	// 比赛结束了就别再捡东西（规则由 GameState 掌握，角色只问一句）
+	if (const AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr)
+	{
+		if (GS->IsMatchOver())
+		{
+			UE_LOG(LogHelloUE, Verbose, TEXT("[Interact] 比赛已结束，交互关闭"));
+			return;
+		}
+	}
+
 	// 起点用"眼睛"的视角：有控制器时就是相机（第三人称下在身后 400cm），
 	// 没控制器（比如被 AI 控制或还没被 Possess）就退回角色自己的位置/朝向。
 	FVector ViewLocation = GetActorLocation();

@@ -27,11 +27,12 @@ void AHelloGameMode::BeginPlay()
 	if (AHelloGameState* GS = GetGameState<AHelloGameState>())
 	{
 		GS->RemainingTime = MatchTime;
+		GS->CollectionTarget = PickupsToWin;
 		GS->OnMatchEnded.AddDynamic(this, &AHelloGameMode::HandleMatchEnded);
 	}
 
-	UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] 规则生效：时长 %.0f 秒，每次击杀 +%d"),
-		MatchTime, ScorePerKill);
+	UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] 规则生效：时长 %.0f 秒，每次击杀 +%d，收集 %d 个通关"),
+		MatchTime, ScorePerKill, PickupsToWin);
 
 	GetWorldTimerManager().SetTimer(ScoreTimer, this, &AHelloGameMode::AwardKill, 2.f, true);
 }
@@ -55,4 +56,8 @@ void AHelloGameMode::AwardKill()
 void AHelloGameMode::HandleMatchEnded()
 {
 	GetWorldTimerManager().ClearTimer(ScoreTimer);
+
+	const AHelloGameState* GS = GetGameState<AHelloGameState>();
+	UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] 收尾：停止计分。结果 = %s"),
+		(GS && GS->WasClearedByCollection()) ? TEXT("通关") : TEXT("时间到"));
 }
