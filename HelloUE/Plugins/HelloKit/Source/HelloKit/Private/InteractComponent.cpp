@@ -1,10 +1,8 @@
 ﻿#include "InteractComponent.h"
 
 #include "Components/PrimitiveComponent.h"
-#include "Engine/World.h"
 #include "GameFramework/Actor.h"
-#include "HelloGameState.h"
-#include "HelloUE.h"
+#include "HelloKit.h"
 
 UInteractComponent::UInteractComponent()
 {
@@ -33,13 +31,13 @@ void UInteractComponent::BeginPlay()
 
 		if (PrimitiveComponents.Num() == 0)
 		{
-			UE_LOG(LogHelloUE, Warning,
+			UE_LOG(LogHelloKit, Warning,
 				TEXT("[Interact] %s 上的交互组件没有找到任何碰撞组件，射线打不到它（要给宿主加一个 Mesh）"),
 				*MyOwner->GetName());
 		}
 	}
 
-	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] 组件就绪：%s（宿主 %s）"),
+	UE_LOG(LogHelloKit, Warning, TEXT("[Interact] 组件就绪：%s（宿主 %s）"),
 		*Label, GetOwner() ? *GetOwner()->GetName() : TEXT("?"));
 }
 
@@ -48,21 +46,23 @@ void UInteractComponent::OnInteract_Implementation(AActor* InInstigator)
 	// 门禁放在这里，因为这里是**所有路径的交汇点**：
 	// E 键、控制台命令、蓝图直接调 Execute_OnInteract、别的 Actor 主动调 —— 全都经过这里。
 	//
-	// ⚠️ 已知取舍：这一行让"通用交互组件"依赖了本项目的 AHelloGameState。
-	//    重构日（W7 后）要把它换成可注入的条件（比如一个 CanInteract 委托），
-	//    让组件回到"不认识具体游戏规则"的状态。
-	if (const AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr)
+	// 但插件不认识"具体游戏规则"（比赛结束、背包满……），
+	// 所以规则由游戏通过 CanInteractFn 注入，组件只负责问一句。
+	if (!bInteractionEnabled)
 	{
-		if (GS->IsMatchOver())
-		{
-			UE_LOG(LogHelloUE, Verbose, TEXT("[Interact] 比赛已结束，交互关闭"));
-			return;
-		}
+		UE_LOG(LogHelloKit, Verbose, TEXT("[Interact] %s 的交互被组件开关关闭"), *Label);
+		return;
+	}
+
+	if (CanInteractFn && !CanInteractFn(InInstigator))
+	{
+		UE_LOG(LogHelloKit, Verbose, TEXT("[Interact] %s 当前不可交互（游戏侧规则拒绝）"), *Label);
+		return;
 	}
 
 	AActor* MyOwner = GetOwner();
 
-	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] %s 被 %s 交互%s"),
+	UE_LOG(LogHelloKit, Warning, TEXT("[Interact] %s 被 %s 交互%s"),
 		*Label,
 		InInstigator ? *InInstigator->GetName() : TEXT("?"),
 		bConsumeOnInteract ? TEXT(" —— 捡起来了") : TEXT(""));

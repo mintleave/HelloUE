@@ -1,4 +1,4 @@
-#include "HelloGameState.h"
+﻿#include "HelloGameState.h"
 
 #include "HelloUE.h"
 
@@ -50,8 +50,7 @@ void AHelloGameState::NotifyPickupCollected()
 	}
 }
 
-void AHelloGameState::EndMatch(bool bInByCollection)
-{
+void AHelloGameState::EndMatch(bool bInByCollection){
 	// 幂等：时间到和收集达标可能同时发生，只处理第一次
 	if (bFinished)
 	{
@@ -70,4 +69,21 @@ void AHelloGameState::EndMatch(bool bInByCollection)
 		bInByCollection ? TEXT("收集达标（胜利）") : TEXT("时间到"));
 
 	OnMatchEnded.Broadcast();
+}
+
+bool AHelloGameState::IsInteractionAllowed(const UObject* WorldContextObject)
+{
+	if (WorldContextObject == nullptr)
+	{
+		return true;
+	}
+
+	const UWorld* World = WorldContextObject->GetWorld();
+	if (World == nullptr)
+	{
+		return true;
+	}
+
+	const AHelloGameState* GS = World->GetGameState<AHelloGameState>();
+	return (GS == nullptr) || !GS->IsMatchOver();
 }

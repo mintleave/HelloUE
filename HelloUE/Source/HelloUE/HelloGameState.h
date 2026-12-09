@@ -60,6 +60,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Match")
 	void EndMatch(bool bInByCollection);
 
+	/**
+	 * 便捷判断：当前是否允许交互（比赛没结束就允许）。
+	 * 这是游戏侧注入给 HelloKit 组件的规则——插件不认识 GameState。
+	 */
+	static bool IsInteractionAllowed(const UObject* WorldContextObject);
+
 	UPROPERTY(BlueprintAssignable, Category = "Match")
 	FOnCollectionChangedSignature OnCollectionChanged;
 

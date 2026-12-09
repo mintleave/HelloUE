@@ -3,6 +3,7 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "HelloGameState.h"
 #include "InteractComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
@@ -45,6 +46,12 @@ void AInteractDoor::BeginPlay()
 	{
 		// 订阅组件广播：交互发生时调 HandleInteracted
 		InteractComp->OnInteracted.AddDynamic(this, &AInteractDoor::HandleInteracted);
+		// 把"比赛结束就不能交互"这条游戏规则**注入**给插件组件。
+		// 插件本身不认识 AHelloGameState —— 这就是可复用组件的解耦方式。
+		InteractComp->CanInteractFn = [this](const AActor* /*InInstigator*/)
+		{
+			return AHelloGameState::IsInteractionAllowed(this);
+		};
 	}
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[Door] %s 就绪（关闭状态）"), *GetName());

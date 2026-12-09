@@ -20,8 +20,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractedSignature, AActor*, InI
  *
  * 这就是从"写类"升级到"写能力"。
  */
-UCLASS(ClassGroup = (HelloUE), meta = (BlueprintSpawnableComponent), Blueprintable)
-class HELLOUE_API UInteractComponent : public UActorComponent, public IInteractable
+UCLASS(ClassGroup = (HelloKit), meta = (BlueprintSpawnableComponent), Blueprintable)
+class HELLOKIT_API UInteractComponent : public UActorComponent, public IInteractable
 {
 	GENERATED_BODY()
 
@@ -47,4 +47,16 @@ public:
 	 */
 	UPROPERTY(BlueprintAssignable, Category = "Interact")
 	FOnInteractedSignature OnInteracted;
+
+	/** 组件级总开关：关掉之后任何入口都交互不了 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interact")
+	bool bInteractionEnabled = true;
+
+	/**
+	 * 可注入的"能不能交互"判断（C++ 用）。
+	 *
+	 * 这是插件与游戏之间的解耦点：插件不认识"比赛结束""背包满了"这类规则，
+	 * 由游戏在运行时把判断注入进来。为空时只看 bInteractionEnabled。
+	 */
+	TFunction<bool(const AActor* /*InInstigator*/)> CanInteractFn;
 };

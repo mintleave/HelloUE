@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "HelloKit",
+	"Description": "Reusable gameplay building blocks: interaction, health.",
+	"Category": "Gameplay",
+	"CreatedBy": "mintleave",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "HelloKit",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

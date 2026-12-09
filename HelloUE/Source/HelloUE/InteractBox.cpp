@@ -72,6 +72,12 @@ void AInteractBox::BeginPlay()
 		// 消失这件事由 Actor 自己做（因为要做缩放动画），组件就别管了
 		InteractComp->bConsumeOnInteract = false;
 		InteractComp->OnInteracted.AddDynamic(this, &AInteractBox::HandleInteracted);
+		// 把"比赛结束就不能交互"这条游戏规则**注入**给插件组件。
+		// 插件本身不认识 AHelloGameState —— 这就是可复用组件的解耦方式。
+		InteractComp->CanInteractFn = [this](const AActor* /*InInstigator*/)
+		{
+			return AHelloGameState::IsInteractionAllowed(this);
+		};
 	}
 }
 

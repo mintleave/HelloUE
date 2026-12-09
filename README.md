@@ -28,11 +28,16 @@
 
 ```
 HelloUE/
-  Source/HelloUE/          工程模块（示例 + 教学实验放在一起，后续会拆分）
+  Source/HelloUE/          工程模块（示例玩法 + 教学实验）
+  Plugins/HelloKit/        可复用玩法积木（Runtime 插件，不依赖任何游戏模块）
+    Source/HelloKit/
+      Public/              IInteractable / UInteractComponent / UHealthComponent
+      Private/
   Config/                  DefaultEngine.ini（含自定义碰撞通道 Interact）
   Content/
     Maps/Lvl_Spin          主关卡（World Partition）
     Input/                 IA_Move / IA_Look / IA_Interact / IMC_Default
+    Data/                  道具数据资产（DA_Potion 等）
     BP/                    蓝图示例（BP_Lever 等）
 Docs/
   参考答案-W1D1.md 等      每周练习的参考答案
@@ -47,22 +52,24 @@ Docs/
 
 ## 已经具备的能力
 
-### 交互系统
+### 交互系统（`Plugins/HelloKit`）
 
 | 文件 | 作用 |
 | --- | --- |
-| `Interactable.h` | `UINTERFACE IInteractable`（`BlueprintNativeEvent OnInteract`） |
-| `InteractComponent.h/.cpp` | 可挂到任意 Actor 的交互能力组件：实现接口 + 自动配置碰撞通道 + 广播 `OnInteracted` |
-| `HelloCharacter` | 按 `E` 从相机打 800cm 的 `Interact` 通道射线，命中后调用组件的接口 |
+| `IInteractable.h` | `UINTERFACE IInteractable`（`BlueprintNativeEvent OnInteract`） |
+| `InteractComponent.h/.cpp` | 可挂到任意 Actor 的交互能力：实现接口 + 自动配置碰撞通道 + 广播 `OnInteracted` + 可注入的 `CanInteractFn` 门禁 |
+| `HelloCharacter`（示例） | 按 `E` 从相机打 800cm 的 `Interact` 通道射线，命中后调用组件的接口 |
 | `Config/DefaultEngine.ini` | 注册自定义碰撞通道 `ECC_GameTraceChannel1`（名为 `Interact`，默认 `Ignore`） |
 
 设计要点：**组件是触发器，行为由宿主决定**。方块绑定后消失，门绑定后旋转，蓝图 Actor 挂上组件即可交互，不需要写 C++。
 
+组件**不认识任何具体游戏规则**：想禁止交互（比赛结束、背包满），游戏侧注入 `CanInteractFn` 即可，插件本身不用改。
+
 ### 其它可复用件
 
-- `HealthComponent` —— 血量 + 动态多播 `OnHealthChanged`
-- `HelloTickComponent` —— 带节流日志的逻辑组件（演示组件级 Tick）
-- `HelloUE.h/.cpp` —— 自定义日志类别 `LogHelloUE` 与模块骨架
+- `UHealthComponent`（HelloKit）—— 血量 + 动态多播 `OnHealthChanged` / `OnDied`
+- `HelloTickComponent`（示例工程）—— 带节流日志的逻辑组件，演示组件级 Tick
+- `HelloUE.h/.cpp` / `HelloKit.h/.cpp` —— 各自的日志类别与模块骨架
 
 ### 教学实验（不是库 API）
 
@@ -96,7 +103,6 @@ Docs/
 
 ## 后续计划
 
-- 把可复用部分抽成插件 `Plugins/HelloKit`（Runtime 模块），让新工程可以直接引用
 - HUD（UMG/Slate）显示拾取进度
 - 资产异步加载、编辑器扩展、打包
 

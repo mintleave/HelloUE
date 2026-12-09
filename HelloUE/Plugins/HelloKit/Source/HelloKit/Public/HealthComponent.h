@@ -11,8 +11,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnDied);
  * W3 验收：血量组件。
  * C++ 维护状态，蓝图订阅事件做表现。
  */
-UCLASS(ClassGroup = (Hello), meta = (BlueprintSpawnableComponent))
-class HELLOUE_API UHealthComponent : public UActorComponent
+UCLASS(ClassGroup = (HelloKit), meta = (BlueprintSpawnableComponent))
+class HELLOKIT_API UHealthComponent : public UActorComponent
 {
 	GENERATED_BODY()
 

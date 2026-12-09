@@ -20,7 +20,7 @@ class UInteractable : public UInterface
 	GENERATED_BODY()
 };
 
-class HELLOUE_API IInteractable
+class HELLOKIT_API IInteractable
 {
 	GENERATED_BODY()
 
