@@ -1,7 +1,9 @@
 ﻿#include "InteractComponent.h"
 
 #include "Components/PrimitiveComponent.h"
+#include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "HelloGameState.h"
 #include "HelloUE.h"
 
 UInteractComponent::UInteractComponent()
@@ -43,6 +45,21 @@ void UInteractComponent::BeginPlay()
 
 void UInteractComponent::OnInteract_Implementation(AActor* InInstigator)
 {
+	// 门禁放在这里，因为这里是**所有路径的交汇点**：
+	// E 键、控制台命令、蓝图直接调 Execute_OnInteract、别的 Actor 主动调 —— 全都经过这里。
+	//
+	// ⚠️ 已知取舍：这一行让"通用交互组件"依赖了本项目的 AHelloGameState。
+	//    重构日（W7 后）要把它换成可注入的条件（比如一个 CanInteract 委托），
+	//    让组件回到"不认识具体游戏规则"的状态。
+	if (const AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr)
+	{
+		if (GS->IsMatchOver())
+		{
+			UE_LOG(LogHelloUE, Verbose, TEXT("[Interact] 比赛已结束，交互关闭"));
+			return;
+		}
+	}
+
 	AActor* MyOwner = GetOwner();
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[Interact] %s 被 %s 交互%s"),
