@@ -251,6 +251,13 @@ void AHelloCharacter::Tick(float DeltaSeconds)
 	}
 	FocusAccumulator = 0.f;
 
+	// 比赛结束后不再提示：交互已经关了，再显示"准星对准：门"只会误导玩家
+	if (!AHelloGameState::IsInteractionAllowed(this))
+	{
+		FocusedActor = nullptr;
+		return;
+	}
+
 	FVector ViewLocation = GetActorLocation();
 	FRotator ViewRotation = GetActorRotation();
 	if (AController* MyController = GetController())

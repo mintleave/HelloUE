@@ -2,7 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "Templates/SubclassOf.h"
 #include "HelloPlayerController.generated.h"
+
+class UUserWidget;
 
 /**
  * 玩家的控制器：
@@ -63,6 +66,14 @@ public:
 protected:
 	void SwitchViewToTarget();
 	void SwitchViewBack();
+
+	/** W8 D1：HUD 用的控件类（默认从 /Game/UI/WBP_HUD 加载） */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hello|UI")
+	TSubclassOf<UUserWidget> HUDWidgetClass;
+
+	/** HUD 实例：AddToViewport 之后由它持有 */
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Hello|UI")
+	TObjectPtr<UUserWidget> HUDWidget;
 
 	/** 用弱引用存"要看的另一个 Actor"：它可能先被销毁 */
 	TWeakObjectPtr<AActor> OtherTarget;

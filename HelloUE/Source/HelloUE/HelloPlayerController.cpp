@@ -1,5 +1,6 @@
 ﻿#include "HelloPlayerController.h"
 
+#include "Blueprint/UserWidget.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CollisionLab.h"
 #include "CollisionQueryParams.h"
@@ -23,6 +24,14 @@ AHelloPlayerController::AHelloPlayerController()
 	// TickActor -> PlayerTick -> TickPlayerInput -> ProcessPlayerInput -> 分发给输入组件
 	// 关掉它会让所有按键绑定静默失效（按键仍会进 InputKey，但永远到不了组件）
 	PrimaryActorTick.bCanEverTick = true;
+
+	// W8 D1：HUD 控件类，约定放在 /Game/UI/WBP_HUD
+	// （和输入资产一样，新建蓝图后需要重启编辑器才会被找到）
+	static ConstructorHelpers::FClassFinder<UUserWidget> HUDClassFinder(TEXT("/Game/UI/WBP_HUD"));
+	if (HUDClassFinder.Succeeded())
+	{
+		HUDWidgetClass = HUDClassFinder.Class;
+	}
 }
 
 void AHelloPlayerController::BeginPlay()
@@ -45,6 +54,20 @@ void AHelloPlayerController::BeginPlay()
 	{
 		UE_LOG(LogHelloUE, Warning, TEXT("[PC] 找到观察目标 %s，3 秒后切换视角"), *OtherTarget->GetName());
 		GetWorldTimerManager().SetTimer(SwitchTimerA, this, &AHelloPlayerController::SwitchViewToTarget, 3.f, false);
+	}
+
+	// ---- W8 D1：把 HUD 加到屏幕上 ----
+	if (HUDWidgetClass == nullptr)
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[UI] 没有找到 HUD 控件类（/Game/UI/WBP_HUD），本局没有 HUD"));
+		return;
+	}
+
+	HUDWidget = CreateWidget<UUserWidget>(this, HUDWidgetClass);
+	if (HUDWidget)
+	{
+		HUDWidget->AddToViewport();
+		UE_LOG(LogHelloUE, Warning, TEXT("[UI] HUD 已添加到视口：%s"), *HUDWidgetClass->GetName());
 	}
 }
 
