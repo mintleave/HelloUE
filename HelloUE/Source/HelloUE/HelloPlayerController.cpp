@@ -12,6 +12,7 @@
 #include "DrawDebugHelpers.h"
 #include "GameFramework/Pawn.h"
 #include "HelloCharacter.h"
+#include "HelloHUDWidget.h"
 #include "InteractBox.h"
 #include "Interactable.h"
 #include "LifecycleLab.h"
@@ -68,6 +69,17 @@ void AHelloPlayerController::BeginPlay()
 	{
 		HUDWidget->AddToViewport();
 		UE_LOG(LogHelloUE, Warning, TEXT("[UI] HUD 已添加到视口：%s"), *HUDWidgetClass->GetName());
+
+		// 冒烟测试：证明 BindWidget 拿到了控件（D3 会换成真实分数）
+		if (UHelloHUDWidget* HelloHUD = Cast<UHelloHUDWidget>(HUDWidget))
+		{
+			HelloHUD->SetScoreText(123);
+			UE_LOG(LogHelloUE, Warning, TEXT("[UI] C++ 已向 HUD 写入测试分数 123"));
+		}
+		else
+		{
+			UE_LOG(LogHelloUE, Warning, TEXT("[UI] HUD 的父类不是 UHelloHUDWidget，无法用 C++ 访问控件"));
+		}
 	}
 }
 
