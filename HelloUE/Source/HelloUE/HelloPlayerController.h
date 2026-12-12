@@ -25,6 +25,9 @@ public:
 
 	virtual void BeginPlay() override;
 
+	/** 解绑委托：HUD / PlayerState / GameState 的生命周期并不完全一致 */
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 	/**
 	 * 控制台命令（W5 D2）：从摄像机往前打一条 1000cm 的射线。
 	 * PIE 里按 ~ 打开控制台，输入 TraceForward 回车。
@@ -74,6 +77,14 @@ protected:
 	/** HUD 实例：AddToViewport 之后由它持有 */
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "Hello|UI")
 	TObjectPtr<UUserWidget> HUDWidget;
+
+	/** W8 D3：分数变化（来自 PlayerState 的广播） */
+	UFUNCTION()
+	void HandleCollectedScoreChanged(int32 NewScore, int32 Delta);
+
+	/** W8 D3：收集进度变化（来自 GameState 的广播） */
+	UFUNCTION()
+	void HandleCollectionChanged(int32 NewCount, int32 Target);
 
 	/** 用弱引用存"要看的另一个 Actor"：它可能先被销毁 */
 	TWeakObjectPtr<AActor> OtherTarget;

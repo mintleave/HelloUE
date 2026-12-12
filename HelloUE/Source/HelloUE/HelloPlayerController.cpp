@@ -12,7 +12,9 @@
 #include "DrawDebugHelpers.h"
 #include "GameFramework/Pawn.h"
 #include "HelloCharacter.h"
+#include "HelloGameState.h"
 #include "HelloHUDWidget.h"
+#include "HelloPlayerState.h"
 #include "InteractBox.h"
 #include "Interactable.h"
 #include "LifecycleLab.h"
@@ -69,17 +71,75 @@ void AHelloPlayerController::BeginPlay()
 	{
 		HUDWidget->AddToViewport();
 		UE_LOG(LogHelloUE, Warning, TEXT("[UI] HUD 已添加到视口：%s"), *HUDWidgetClass->GetName());
+	}
 
-		// 冒烟测试：证明 BindWidget 拿到了控件（D3 会换成真实分数）
-		if (UHelloHUDWidget* HelloHUD = Cast<UHelloHUDWidget>(HUDWidget))
-		{
-			HelloHUD->SetScoreText(123);
-			UE_LOG(LogHelloUE, Warning, TEXT("[UI] C++ 已向 HUD 写入测试分数 123"));
-		}
-		else
-		{
-			UE_LOG(LogHelloUE, Warning, TEXT("[UI] HUD 的父类不是 UHelloHUDWidget，无法用 C++ 访问控件"));
-		}
+	// ---- W8 D3：把 HUD 接到真实数据（事件驱动，不轮询）----
+	AHelloPlayerState* PS = GetPlayerState<AHelloPlayerState>();
+	AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr;
+
+	if (PS)
+	{
+		PS->OnCollectedScoreChanged.AddDynamic(this, &AHelloPlayerController::HandleCollectedScoreChanged);
+	}
+	else
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[UI] 拿不到 PlayerState，分数不会更新"));
+	}
+
+	if (GS)
+	{
+		GS->OnCollectionChanged.AddDynamic(this, &AHelloPlayerController::HandleCollectionChanged);
+	}
+	else
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[UI] 拿不到 GameState，收集进度不会更新"));
+	}
+
+	// 先把当前值刷进去（HUD 刚建出来时是 0/0）
+	if (UHelloHUDWidget* HelloHUD = Cast<UHelloHUDWidget>(HUDWidget))
+	{
+		HelloHUD->SetScoreText(PS ? PS->CollectedScore : 0);
+		HelloHUD->SetProgressText(GS ? GS->CollectedCount : 0, GS ? GS->CollectionTarget : 0);
+	}
+	else if (HUDWidget)
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[UI] HUD 的父类不是 UHelloHUDWidget，无法用 C++ 访问控件"));
+	}
+}
+
+void AHelloPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// 解开绑定：PlayerState / GameState 可能比 HUD 活得久
+	if (AHelloPlayerState* PS = GetPlayerState<AHelloPlayerState>())
+	{
+		PS->OnCollectedScoreChanged.RemoveDynamic(this, &AHelloPlayerController::HandleCollectedScoreChanged);
+	}
+
+	if (AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr)
+	{
+		GS->OnCollectionChanged.RemoveDynamic(this, &AHelloPlayerController::HandleCollectionChanged);
+	}
+
+	Super::EndPlay(EndPlayReason);
+}
+
+void AHelloPlayerController::HandleCollectedScoreChanged(int32 NewScore, int32 Delta)
+{
+	UE_LOG(LogHelloUE, Warning, TEXT("[UI] 收到分数变化：%d（本次 +%d）"), NewScore, Delta);
+
+	if (UHelloHUDWidget* HelloHUD = Cast<UHelloHUDWidget>(HUDWidget))
+	{
+		HelloHUD->SetScoreText(NewScore);
+	}
+}
+
+void AHelloPlayerController::HandleCollectionChanged(int32 NewCount, int32 Target)
+{
+	UE_LOG(LogHelloUE, Warning, TEXT("[UI] 收到收集进度：%d / %d"), NewCount, Target);
+
+	if (UHelloHUDWidget* HelloHUD = Cast<UHelloHUDWidget>(HUDWidget))
+	{
+		HelloHUD->SetProgressText(NewCount, Target);
 	}
 }
 
