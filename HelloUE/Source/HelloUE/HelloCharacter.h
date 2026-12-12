@@ -74,9 +74,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello|Interact")
 	float FocusCheckInterval = 0.1f;
 
-	/** 是否在命中的物体上方画名字（W8 会换成真 HUD） */
+	/** 是否在命中的物体上方画名字（W8 D4 起默认关，改用 Slate 提示） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello|Interact")
-	bool bShowFocusDebug = true;
+	bool bShowFocusDebug = false;
 
 private:
 	float FocusAccumulator = 0.f;
@@ -84,6 +84,11 @@ private:
 
 	/** 取一个 Actor 的可交互名字（优先用组件的 Label） */
 	FString GetInteractLabel(AActor* Actor) const;
+
+	/** W8 D4：纯 Slate 的"按 E 拾取 X"提示 */
+	TSharedPtr<class SInteractPrompt> InteractPrompt;
+
+	void UpdatePrompt();
 
 protected:
 	void MoveInput(const FInputActionValue& Value);

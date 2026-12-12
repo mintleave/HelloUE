@@ -5,6 +5,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "DrawDebugHelpers.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/HitResult.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/StaticMesh.h"
@@ -19,6 +21,7 @@
 #include "InputMappingContext.h"
 #include "InteractComponent.h"
 #include "Interactable.h"
+#include "Slate/SInteractPrompt.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
 
@@ -110,6 +113,14 @@ void AHelloCharacter::BeginPlay()
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[Character] %s BeginPlay，位置 %s"),
 		*GetName(), *GetActorLocation().ToString());
+
+	// ---- W8 D4：创建 Slate 提示控件，挂到视口 ----
+	if (GEngine && GEngine->GameViewport)
+	{
+		InteractPrompt = SNew(SInteractPrompt);
+		GEngine->GameViewport->AddViewportWidgetContent(InteractPrompt.ToSharedRef(), 10);
+		UE_LOG(LogHelloUE, Warning, TEXT("[UI] Slate 提示控件已挂到视口"));
+	}
 }
 
 void AHelloCharacter::PossessedBy(AController* NewController)
@@ -289,11 +300,31 @@ void AHelloCharacter::Tick(float DeltaSeconds)
 		}
 	}
 
-	// 临时提示：在物体上方画一行字（W8 用真 HUD 替换）
+	// 临时提示：在物体上方画一行字（W8 D4 起改用 Slate 控件，见下方 UpdatePrompt）
 	if (bShowFocusDebug && FocusedActor.IsValid())
 	{
 		DrawDebugString(GetWorld(), FocusedActor->GetActorLocation() + FVector(0.f, 0.f, 70.f),
 			GetInteractLabel(FocusedActor.Get()), nullptr, FColor::Yellow, 0.15f, true, 1.2f);
+	}
+
+	UpdatePrompt();
+}
+
+void AHelloCharacter::UpdatePrompt()
+{
+	if (!InteractPrompt.IsValid())
+	{
+		return;
+	}
+
+	if (FocusedActor.IsValid())
+	{
+		InteractPrompt->SetPrompt(FText::FromString(
+			FString::Printf(TEXT("按 E 拾取 %s"), *GetInteractLabel(FocusedActor.Get()))));
+	}
+	else
+	{
+		InteractPrompt->SetPrompt(FText::GetEmpty());
 	}
 }
 
