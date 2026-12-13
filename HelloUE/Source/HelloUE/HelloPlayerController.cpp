@@ -18,6 +18,7 @@
 #include "InteractBox.h"
 #include "Interactable.h"
 #include "LifecycleLab.h"
+#include "SoftRefLab.h"
 #include "SpinningCube.h"
 #include "HelloUE.h"
 
@@ -314,4 +315,14 @@ void AHelloPlayerController::AddRuntimeComponent()
 	{
 		UE_LOG(LogHelloUE, Warning, TEXT("[Comp] 已为 %d 个 AComponentLab 添加组件"), Found);
 	}
+}
+void AHelloPlayerController::LoadSoftMesh()
+{
+	for (TActorIterator<ASoftRefLab> It(GetWorld()); It; ++It)
+	{
+		It->LoadSoftNow();
+		return;
+	}
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[SoftRef] 关卡里没有 ASoftRefLab，先从「放置 Actor」面板拖一个进来"));
 }

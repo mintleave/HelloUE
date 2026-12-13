@@ -66,6 +66,10 @@ public:
 	UFUNCTION(Exec)
 	void AddRuntimeComponent();
 
+	/** W9 D1：让关卡里的 ASoftRefLab 同步加载它的软引用资产 */
+	UFUNCTION(Exec)
+	void LoadSoftMesh();
+
 protected:
 	void SwitchViewToTarget();
 	void SwitchViewBack();
