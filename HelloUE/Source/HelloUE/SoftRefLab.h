@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/StreamableManager.h"
 #include "GameFramework/Actor.h"
 #include "SoftRefLab.generated.h"
 
@@ -29,6 +30,12 @@ public:
 	/** 立即同步加载 SoftMesh，并打印耗时（控制台命令 LoadSoftMesh 会调它） */
 	void LoadSoftNow();
 
+	/** W9 D2：异步加载 —— 发请求立刻返回，加载完回调 OnSoftLoadComplete */
+	void LoadSoftAsync();
+
+protected:
+	void OnSoftLoadComplete();
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SoftRef")
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
@@ -39,4 +46,9 @@ public:
 	/** 软引用：只存路径，不加载 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SoftRef")
 	TSoftObjectPtr<UStaticMesh> SoftMesh;
+
+private:
+	/** 持有正在进行的异步加载请求 */
+	TSharedPtr<FStreamableHandle> LoadHandle;
+	double AsyncStartSeconds = 0.0;
 };

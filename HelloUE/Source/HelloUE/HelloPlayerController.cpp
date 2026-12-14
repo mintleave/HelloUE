@@ -326,3 +326,13 @@ void AHelloPlayerController::LoadSoftMesh()
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[SoftRef] 关卡里没有 ASoftRefLab，先从「放置 Actor」面板拖一个进来"));
 }
+void AHelloPlayerController::LoadSoftMeshAsync()
+{
+	for (TActorIterator<ASoftRefLab> It(GetWorld()); It; ++It)
+	{
+		It->LoadSoftAsync();
+		return;
+	}
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[SoftRef] 关卡里没有 ASoftRefLab"));
+}

@@ -1,5 +1,6 @@
 ﻿#include "SoftRefLab.h"
 
+#include "Engine/AssetManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "HelloUE.h"
@@ -56,6 +57,43 @@ void ASoftRefLab::LoadSoftNow()
 			Loaded ? *Loaded->GetName() : TEXT("失败"),
 			SoftMesh.IsValid() ? TEXT("是") : TEXT("否"));
 	}
+
+	if (SoftMesh.IsValid() && Mesh)
+	{
+		Mesh->SetStaticMesh(SoftMesh.Get());
+	}
+}
+
+void ASoftRefLab::LoadSoftAsync()
+{
+	if (SoftMesh.IsNull())
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[SoftRef] SoftMesh 没有指定路径"));
+		return;
+	}
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[SoftRef] 发起异步加载：%s（此刻是否已在内存：%s）"),
+		*SoftMesh.ToString(),
+		SoftMesh.IsValid() ? TEXT("是（已加载，回调可能立刻触发）") : TEXT("否（未加载）"));
+
+	AsyncStartSeconds = FPlatformTime::Seconds();
+
+	// RequestAsyncLoad：把加载交给流式加载系统，**函数立刻返回**。
+	// 加载完成后在游戏线程回调 OnSoftLoadComplete。
+	LoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
+		SoftMesh.ToSoftObjectPath(),
+		FStreamableDelegate::CreateUObject(this, &ASoftRefLab::OnSoftLoadComplete));
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[SoftRef] 请求已发出，主线程没有等待 —— 这就是异步的意义"));
+}
+
+void ASoftRefLab::OnSoftLoadComplete()
+{
+	const double CostMs = (FPlatformTime::Seconds() - AsyncStartSeconds) * 1000.0;
+
+	UE_LOG(LogHelloUE, Warning, TEXT("[SoftRef] 异步加载回调：耗时 %.2f ms，IsValid=%s"),
+		CostMs,
+		SoftMesh.IsValid() ? TEXT("是") : TEXT("否"));
 
 	if (SoftMesh.IsValid() && Mesh)
 	{

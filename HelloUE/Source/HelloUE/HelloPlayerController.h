@@ -70,6 +70,10 @@ public:
 	UFUNCTION(Exec)
 	void LoadSoftMesh();
 
+	/** W9 D2：异步加载（不卡帧，加载完回调） */
+	UFUNCTION(Exec)
+	void LoadSoftMeshAsync();
+
 protected:
 	void SwitchViewToTarget();
 	void SwitchViewBack();
