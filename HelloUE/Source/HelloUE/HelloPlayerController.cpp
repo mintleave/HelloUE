@@ -336,3 +336,25 @@ void AHelloPlayerController::LoadSoftMeshAsync()
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[SoftRef] 关卡里没有 ASoftRefLab"));
 }
+void AHelloPlayerController::SimulateWork(float MsPerFrame)
+{
+	SimulatedWorkMs = FMath::Clamp(MsPerFrame, 0.f, 200.f);
+	UE_LOG(LogHelloUE, Warning, TEXT("[Perf] 游戏线程每帧人为负载：%.1f ms（0 表示关闭）"), SimulatedWorkMs);
+}
+
+void AHelloPlayerController::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	if (SimulatedWorkMs <= 0.f)
+	{
+		return;
+	}
+
+	// 故意在游戏线程上空转，模拟一段耗时逻辑
+	const double EndTime = FPlatformTime::Seconds() + SimulatedWorkMs / 1000.0;
+	while (FPlatformTime::Seconds() < EndTime)
+	{
+		// busy wait
+	}
+}

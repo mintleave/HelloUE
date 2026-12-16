@@ -25,6 +25,13 @@ public:
 
 	virtual void BeginPlay() override;
 
+	/** W9 D4：给游戏线程加人工负载，用来观察 stat unit 的数字变化 */
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** 控制台：每帧在游戏线程上空转 N 毫秒。SimulateWork 20 → 帧时间应涨到约 20ms */
+	UFUNCTION(Exec)
+	void SimulateWork(float MsPerFrame);
+
 	/** 解绑委托：HUD / PlayerState / GameState 的生命周期并不完全一致 */
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
@@ -99,4 +106,7 @@ protected:
 
 	FTimerHandle SwitchTimerA;
 	FTimerHandle SwitchTimerB;
+
+	/** W9 D4：每帧人为空转的毫秒数（0 = 关闭） */
+	float SimulatedWorkMs = 0.f;
 };
