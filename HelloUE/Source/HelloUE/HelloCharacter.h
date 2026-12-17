@@ -70,6 +70,9 @@ public:
 	/** 指定距离的交互（调试用，控制台命令 InteractDistance 会调它） */
 	void DoInteractWithDistance(float Distance);
 
+	/** W9 D5：临时提示（覆盖准星提示一段时间），例如"加载中…" */
+	void ShowTransientPrompt(const FString& Text, float Duration = 0.6f);
+
 	/** 准星检测间隔（秒）。每帧做射线没必要，0.1 秒足够人眼察觉 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hello|Interact")
 	float FocusCheckInterval = 0.1f;
@@ -89,6 +92,10 @@ private:
 	TSharedPtr<class SInteractPrompt> InteractPrompt;
 
 	void UpdatePrompt();
+
+	/** W9 D5：临时提示的文本与到期时间 */
+	FString TransientPromptText;
+	float TransientPromptEndTime = 0.f;
 
 protected:
 	void MoveInput(const FInputActionValue& Value);

@@ -3,6 +3,8 @@
 #include "Engine/AssetManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "HelloCharacter.h"
+#include "Kismet/GameplayStatics.h"
 #include "HelloUE.h"
 
 ASoftRefLab::ASoftRefLab()
@@ -76,6 +78,12 @@ void ASoftRefLab::LoadSoftAsync()
 		*SoftMesh.ToString(),
 		SoftMesh.IsValid() ? TEXT("是（已加载，回调可能立刻触发）") : TEXT("否（未加载）"));
 
+	// W9 D5：加载中的提示（至少显示 0.5 秒，避免一闪而过）—— W9 验收项
+	if (AHelloCharacter* Character = Cast<AHelloCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0)))
+	{
+		Character->ShowTransientPrompt(TEXT("加载中…"), 0.5f);
+	}
+
 	AsyncStartSeconds = FPlatformTime::Seconds();
 
 	// RequestAsyncLoad：把加载交给流式加载系统，**函数立刻返回**。
@@ -98,5 +106,11 @@ void ASoftRefLab::OnSoftLoadComplete()
 	if (SoftMesh.IsValid() && Mesh)
 	{
 		Mesh->SetStaticMesh(SoftMesh.Get());
+	}
+
+	// W9 D5：加载完成的提示
+	if (AHelloCharacter* Character = Cast<AHelloCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0)))
+	{
+		Character->ShowTransientPrompt(FString::Printf(TEXT("%s 加载完成"), *SoftMesh.GetAssetName()), 1.2f);
 	}
 }

@@ -317,6 +317,19 @@ void AHelloCharacter::UpdatePrompt()
 		return;
 	}
 
+	// W9 D5：临时提示优先（加载中… / 加载完成）
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	if (!TransientPromptText.IsEmpty())
+	{
+		if (Now < TransientPromptEndTime)
+		{
+			InteractPrompt->SetPrompt(FText::FromString(TransientPromptText));
+			return;
+		}
+
+		TransientPromptText.Reset();
+	}
+
 	if (FocusedActor.IsValid())
 	{
 		InteractPrompt->SetPrompt(FText::FromString(
@@ -326,6 +339,13 @@ void AHelloCharacter::UpdatePrompt()
 	{
 		InteractPrompt->SetPrompt(FText::GetEmpty());
 	}
+}
+
+void AHelloCharacter::ShowTransientPrompt(const FString& Text, float Duration)
+{
+	TransientPromptText = Text;
+	TransientPromptEndTime = (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f) + FMath::Max(Duration, 0.1f);
+	UpdatePrompt();
 }
 
 FString AHelloCharacter::GetInteractLabel(AActor* Actor) const
