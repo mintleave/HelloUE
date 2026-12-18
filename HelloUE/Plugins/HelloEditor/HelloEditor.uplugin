@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "HelloEditor",
+	"Description": "Editor-only tooling for the HelloUE project (menu commands, batch actor actions).",
+	"Category": "Editor",
+	"CreatedBy": "mintleave",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "HelloEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	]
+}
