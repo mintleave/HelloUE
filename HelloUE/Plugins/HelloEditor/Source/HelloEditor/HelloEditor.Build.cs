@@ -23,7 +23,10 @@ public class HelloEditor : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
-			"UnrealEd"
+			"UnrealEd",
+			"ToolMenus",
+			"Slate",
+			"SlateCore"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });

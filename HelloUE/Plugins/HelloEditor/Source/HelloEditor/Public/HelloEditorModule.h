@@ -18,4 +18,11 @@ class FHelloEditorModule : public IModuleInterface
 public:
 	virtual void StartupModule() override;
 	virtual void ShutdownModule() override;
+
+private:
+	/** 注册菜单项（W10 D2） */
+	void RegisterMenus();
+
+	/** 菜单项的命令：先在日志里打一行（D3 换成真正的批量操作） */
+	void OnPlaceBlocksClicked();
 };
