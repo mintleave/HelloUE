@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "0.1.0",
+	"VersionName": "0.2.0",
 	"FriendlyName": "HelloEditor",
 	"Description": "Editor-only tooling for the HelloUE project (menu commands, batch actor actions).",
 	"Category": "Editor",
@@ -9,6 +9,7 @@
 	"CanContainContent": false,
 	"IsBetaVersion": true,
 	"Installed": false,
+	"EnabledByDefault": true,
 	"Modules": [
 		{
 			"Name": "HelloEditor",

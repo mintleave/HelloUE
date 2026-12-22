@@ -33,6 +33,9 @@ HelloUE/
     Source/HelloKit/
       Public/              IInteractable / UInteractComponent / UHealthComponent
       Private/
+    README.md              用法、依赖、装到别的工程的方法
+  Plugins/HelloEditor/     编辑器工具（Editor 插件）：工具 → HelloUE → 批量放方块
+    README.md
   Config/                  DefaultEngine.ini（含自定义碰撞通道 Interact）
   Content/
     Maps/Lvl_Spin          主关卡（World Partition）
