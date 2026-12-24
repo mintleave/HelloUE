@@ -24,6 +24,8 @@ public:
 	AHelloCharacter();
 
 	virtual void BeginPlay() override;
+	/** W11 D2 修复：销毁时把 Slate 提示控件从视口里摘掉，否则重载关卡后旧文字还留在屏幕上 */
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 

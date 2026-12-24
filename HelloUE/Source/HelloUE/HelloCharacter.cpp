@@ -123,6 +123,20 @@ void AHelloCharacter::BeginPlay()
 	}
 }
 
+void AHelloCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// W11 D2 修复：把 Slate 提示控件从视口摘掉。
+	// AddViewportWidgetContent 让 GameViewport 持有一份引用 —— 角色销毁了它也不会自动消失，
+	// 于是重载关卡后旧的"时间到！按 R 重新开始"还留在屏幕上（而且每重开一次就多一份）。
+	if (InteractPrompt.IsValid() && GEngine && GEngine->GameViewport)
+	{
+		GEngine->GameViewport->RemoveViewportWidgetContent(InteractPrompt.ToSharedRef());
+	}
+	InteractPrompt.Reset();
+
+	Super::EndPlay(EndPlayReason);
+}
+
 void AHelloCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
