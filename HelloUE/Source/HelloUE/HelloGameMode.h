@@ -4,9 +4,26 @@
 #include "GameFramework/GameModeBase.h"
 #include "HelloGameMode.generated.h"
 
+class UPickupDataAsset;
+
+/** W11 D2：开局时生成一个道具的配置（位置 + 数据） */
+USTRUCT(BlueprintType)
+struct FHelloPickupSpawn
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
+	FVector Location = FVector::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
+	TObjectPtr<UPickupDataAsset> Data = nullptr;
+};
+
 /**
  * W4 D4：参数化的 GameMode。
  * 数值用 EditDefaultsOnly 暴露出来，蓝图子类改默认值，关卡 World Settings 里选用哪个子类。
+ *
+ * W11 D2：改成"关卡里不用手工摆道具"——GameMode 开局自己生成两个可交互道具。
  */
 UCLASS()
 class HELLOUE_API AHelloGameMode : public AGameModeBase
@@ -28,6 +45,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Match")
 	int32 PickupsToWin = 2;
 
+	/** W11 D2：开局要生成的道具（默认两个：红药水 + 金币） */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Match")
+	TArray<FHelloPickupSpawn> PickupSpawns;
+
 	UFUNCTION()
 	void HandleMatchEnded();
 
@@ -35,6 +56,9 @@ protected:
 	virtual void BeginPlay() override;
 
 	void AwardKill();
+
+	/** W11 D2：按 PickupSpawns 生成道具（在 BeginPlay 里调用） */
+	void SpawnPickups();
 
 	FTimerHandle ScoreTimer;
 };
