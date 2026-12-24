@@ -5,12 +5,15 @@
 #include "CollisionLab.h"
 #include "CollisionQueryParams.h"
 #include "ComponentLab.h"
+#include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "DrawDebugHelpers.h"
 #include "GameFramework/Pawn.h"
+#include "InputCoreTypes.h"
 #include "HelloCharacter.h"
 #include "HelloGameState.h"
 #include "HelloHUDWidget.h"
@@ -90,6 +93,8 @@ void AHelloPlayerController::BeginPlay()
 	if (GS)
 	{
 		GS->OnCollectionChanged.AddDynamic(this, &AHelloPlayerController::HandleCollectionChanged);
+		// W11 D1：比赛结束 → 显示"按 R 重新开始"
+		GS->OnMatchEnded.AddDynamic(this, &AHelloPlayerController::HandleMatchEndedForPrompt);
 	}
 	else
 	{
@@ -119,9 +124,52 @@ void AHelloPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	if (AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr)
 	{
 		GS->OnCollectionChanged.RemoveDynamic(this, &AHelloPlayerController::HandleCollectionChanged);
+		GS->OnMatchEnded.RemoveDynamic(this, &AHelloPlayerController::HandleMatchEndedForPrompt);
 	}
 
 	Super::EndPlay(EndPlayReason);
+}
+
+void AHelloPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+
+	// W11 D1：不用 Enhanced Input 资产，直接绑一个原始按键（BindKey）。
+	// 适合"调试 / 重开"这种一次性按键；带修饰键、长按、手柄映射的正式输入还是用 IA + IMC。
+	if (InputComponent)
+	{
+		InputComponent->BindKey(EKeys::R, IE_Pressed, this, &AHelloPlayerController::OnRestartPressed);
+		UE_LOG(LogHelloUE, Warning, TEXT("[Input] 已绑定 R 键（比赛结束后重新开始）"));
+	}
+}
+
+void AHelloPlayerController::HandleMatchEndedForPrompt()
+{
+	const AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr;
+	const bool bWin = GS && GS->WasClearedByCollection();
+
+	if (AHelloCharacter* MyCharacter = Cast<AHelloCharacter>(GetPawn()))
+	{
+		// 用临时提示覆盖很久（直到重新开始），因为比赛已经结束、准星提示不会再出现
+		MyCharacter->ShowTransientPrompt(bWin ? TEXT("通关！按 R 重新开始") : TEXT("时间到！按 R 重新开始"), 3600.f);
+	}
+}
+
+void AHelloPlayerController::OnRestartPressed()
+{
+	const AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr;
+	if (GS && !GS->IsMatchOver())
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Restart] 比赛还没结束，按 R 无效"));
+		return;
+	}
+
+	const FString LevelName = UGameplayStatics::GetCurrentLevelName(this, true);
+	UE_LOG(LogHelloUE, Warning, TEXT("[Restart] 重新开始：重载关卡 %s"), *LevelName);
+
+	// 最简单、最可靠的"重开"：重载当前关卡。
+	// 所有状态（GameState / PlayerState / 场景里的道具）都回到初始状态。
+	UGameplayStatics::OpenLevel(this, FName(*LevelName));
 }
 
 void AHelloPlayerController::HandleCollectedScoreChanged(int32 NewScore, int32 Delta)

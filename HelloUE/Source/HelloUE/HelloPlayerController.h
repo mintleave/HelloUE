@@ -25,6 +25,9 @@ public:
 
 	virtual void BeginPlay() override;
 
+	/** W11 D1：绑定 R 键（比赛结束后重新开始） */
+	virtual void SetupInputComponent() override;
+
 	/** W9 D4：给游戏线程加人工负载，用来观察 stat unit 的数字变化 */
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -100,6 +103,13 @@ protected:
 	/** W8 D3：收集进度变化（来自 GameState 的广播） */
 	UFUNCTION()
 	void HandleCollectionChanged(int32 NewCount, int32 Target);
+
+	/** W11 D1：比赛结束 → 提示"按 R 重新开始" */
+	UFUNCTION()
+	void HandleMatchEndedForPrompt();
+
+	/** W11 D1：R 键 → 重新开始（重载当前关卡） */
+	void OnRestartPressed();
 
 	/** 用弱引用存"要看的另一个 Actor"：它可能先被销毁 */
 	TWeakObjectPtr<AActor> OtherTarget;
