@@ -1,12 +1,14 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/DataTable.h"
 #include "GameFramework/GameModeBase.h"
 #include "HelloGameMode.generated.h"
 
 class UPickupDataAsset;
+struct FHelloPickupRow;
 
-/** W11 D2：开局时生成一个道具的配置（位置 + 数据） */
+/** W11 D2/D3：开局时生成一个道具的配置（位置 + 数据来源：DataAsset 或 DataTable 行） */
 USTRUCT(BlueprintType)
 struct FHelloPickupSpawn
 {
@@ -15,8 +17,13 @@ struct FHelloPickupSpawn
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
 	FVector Location = FVector::ZeroVector;
 
+	/** W7 的 DataAsset 来源（一种道具一个资产） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
 	TObjectPtr<UPickupDataAsset> Data = nullptr;
+
+	/** W11 D3 的 DataTable 来源（一行一个道具）；两者都填时优先 Data */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
+	FDataTableRowHandle RowHandle;
 };
 
 /**

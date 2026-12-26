@@ -9,6 +9,7 @@
 #include "HelloUE.h"
 #include "InteractBox.h"
 #include "PickupDataAsset.h"
+#include "PickupTableRow.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -22,24 +23,45 @@ AHelloGameMode::AHelloGameMode()
 	GameStateClass = AHelloGameState::StaticClass();
 	PlayerStateClass = AHelloPlayerState::StaticClass();
 
-	// W11 D2：开局要生成的道具（默认两个：红药水 + 金币）
-	// 位置取在玩家出生点(-200, 0, 92)附近，Z=30 让它落在地面上。
-	static ConstructorHelpers::FObjectFinder<UPickupDataAsset> PotionData(TEXT("/Game/Data/DA_Potion"));
-	if (PotionData.Succeeded())
+	// W11 D3：优先用数据表驱动的生成清单（一张表配所有道具）
+	// 表不存在时退回 W7 的 DataAsset（保证没建表也能跑）
+	static ConstructorHelpers::FObjectFinder<UDataTable> PickupTableFinder(TEXT("/Game/Data/DT_Pickups"));
+	if (PickupTableFinder.Succeeded())
 	{
-		FHelloPickupSpawn Entry;
-		Entry.Location = FVector(-250.f, -180.f, 30.f);
-		Entry.Data = PotionData.Object;
-		PickupSpawns.Add(Entry);
-	}
+		UDataTable* PickupTable = PickupTableFinder.Object;
 
-	static ConstructorHelpers::FObjectFinder<UPickupDataAsset> CoinData(TEXT("/Game/Data/DA_Coin"));
-	if (CoinData.Succeeded())
+		FHelloPickupSpawn PotionEntry;
+		PotionEntry.Location = FVector(-250.f, -180.f, 30.f);
+		PotionEntry.RowHandle.DataTable = PickupTable;
+		PotionEntry.RowHandle.RowName = FName(TEXT("Potion"));
+		PickupSpawns.Add(PotionEntry);
+
+		FHelloPickupSpawn CoinEntry;
+		CoinEntry.Location = FVector(-250.f, -40.f, 30.f);
+		CoinEntry.RowHandle.DataTable = PickupTable;
+		CoinEntry.RowHandle.RowName = FName(TEXT("Coin"));
+		PickupSpawns.Add(CoinEntry);
+	}
+	else
 	{
-		FHelloPickupSpawn Entry;
-		Entry.Location = FVector(-250.f, -40.f, 30.f);
-		Entry.Data = CoinData.Object;
-		PickupSpawns.Add(Entry);
+		// 位置取在玩家出生点(-200, 0, 92)附近，Z=30 让它落在地面上。
+		static ConstructorHelpers::FObjectFinder<UPickupDataAsset> PotionData(TEXT("/Game/Data/DA_Potion"));
+		if (PotionData.Succeeded())
+		{
+			FHelloPickupSpawn Entry;
+			Entry.Location = FVector(-250.f, -180.f, 30.f);
+			Entry.Data = PotionData.Object;
+			PickupSpawns.Add(Entry);
+		}
+
+		static ConstructorHelpers::FObjectFinder<UPickupDataAsset> CoinData(TEXT("/Game/Data/DA_Coin"));
+		if (CoinData.Succeeded())
+		{
+			FHelloPickupSpawn Entry;
+			Entry.Location = FVector(-250.f, -40.f, 30.f);
+			Entry.Data = CoinData.Object;
+			PickupSpawns.Add(Entry);
+		}
 	}
 }
 
@@ -76,7 +98,27 @@ void AHelloGameMode::SpawnPickups()
 
 	for (const FHelloPickupSpawn& Entry : PickupSpawns)
 	{
-		if (Entry.Data == nullptr)
+		// 解析名字（用于日志）：DataAsset 优先，其次 DataTable 行
+		FString DisplayName;
+		if (Entry.Data)
+		{
+			DisplayName = Entry.Data->DisplayName.ToString();
+		}
+		else if (!Entry.RowHandle.IsNull())
+		{
+			if (const FHelloPickupRow* Row = Entry.RowHandle.GetRow<FHelloPickupRow>(TEXT("SpawnPickups")))
+			{
+				DisplayName = Row->DisplayName.ToString();
+			}
+			else
+			{
+				UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] 数据表里找不到行「%s」（表：%s），跳过"),
+					*Entry.RowHandle.RowName.ToString(),
+					Entry.RowHandle.DataTable ? *Entry.RowHandle.DataTable->GetName() : TEXT("空"));
+				continue;
+			}
+		}
+		else
 		{
 			continue;
 		}
@@ -84,7 +126,7 @@ void AHelloGameMode::SpawnPickups()
 		const FTransform SpawnTransform(FRotator::ZeroRotator, Entry.Location);
 
 		// 用 SpawnActorDeferred：先生成对象但**不调用 BeginPlay**。
-		// 因为 AInteractBox::BeginPlay 会读 PickupData 来设置 Label，
+		// 因为 AInteractBox::BeginPlay 会读 PickupData / PickupRow 来设置 Label，
 		// 若用普通 SpawnActor，BeginPlay 已经先用旧值跑过了。
 		AInteractBox* Box = World->SpawnActorDeferred<AInteractBox>(
 			AInteractBox::StaticClass(), SpawnTransform, nullptr, nullptr,
@@ -95,12 +137,14 @@ void AHelloGameMode::SpawnPickups()
 			continue;
 		}
 
-		Box->PickupData = Entry.Data;   // 在 BeginPlay 之前把数据填好
+		Box->PickupData = Entry.Data;       // 在 BeginPlay 之前把数据填好
+		Box->PickupRow = Entry.RowHandle;
 		Box->FinishSpawning(SpawnTransform);   // 这里才真正 BeginPlay
 
 		++Spawned;
-		UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] 生成道具「%s」于 %s"),
-			*Entry.Data->DisplayName.ToString(), *Entry.Location.ToString());
+		UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] 生成道具「%s」于 %s（来源：%s）"),
+			*DisplayName, *Entry.Location.ToString(),
+			Entry.Data ? TEXT("DataAsset") : TEXT("DataTable"));
 	}
 
 	UE_LOG(LogHelloUE, Warning, TEXT("[GameMode] 生成器：共生成 %d 个道具"), Spawned);

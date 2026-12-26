@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/DataTable.h"
 #include "GameFramework/Actor.h"
 #include "InteractBox.generated.h"
 
@@ -51,6 +52,22 @@ public:
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
 	TObjectPtr<UPickupDataAsset> PickupData;
+
+	/**
+	 * W11 D3：也可以从数据表里按行名取数据。
+	 * 当 PickupData 为空、而 PickupRow 有效时，显示名和分数从行里读。
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
+	FDataTableRowHandle PickupRow;
+
+	/** 解析显示名：优先 PickupData，其次 PickupRow，最后 Label */
+	FString ResolveDisplayName() const;
+
+	/** 解析分数：优先 PickupData，其次 PickupRow，都没有返回 0 */
+	int32 ResolveScore() const;
+
+	/** 是否指定了任一道具数据 */
+	bool HasPickupSource() const;
 
 	/** 缩小到消失用多久（秒）。0 表示瞬间消失 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup|Feedback")

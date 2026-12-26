@@ -8,6 +8,7 @@
 #include "InteractComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "PickupDataAsset.h"
+#include "PickupTableRow.h"
 #include "Sound/SoundBase.h"
 #include "UObject/ConstructorHelpers.h"
 #include "HelloUE.h"
@@ -44,25 +45,23 @@ void AInteractBox::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// 数据驱动：有数据就用数据的显示名，没有就退回手填的 Label
-	if (PickupData)
-	{
-		if (InteractComp)
-		{
-			InteractComp->Label = PickupData->DisplayName.ToString();
-		}
+	// 数据驱动：PickupData（资产）→ PickupRow（数据表行）→ 手填 Label，逐级回退
+	const FString ResolvedName = ResolveDisplayName();
 
-		UE_LOG(LogHelloUE, Warning, TEXT("[Pickup] %s 就绪：「%s」分数 %d"),
-			*GetName(), *PickupData->DisplayName.ToString(), PickupData->Score);
+	if (InteractComp)
+	{
+		InteractComp->Label = ResolvedName;
+	}
+
+	if (HasPickupSource())
+	{
+		UE_LOG(LogHelloUE, Warning, TEXT("[Pickup] %s 就绪：「%s」分数 %d（来源：%s）"),
+			*GetName(), *ResolvedName, ResolveScore(),
+			PickupData ? TEXT("DataAsset") : TEXT("DataTable"));
 	}
 	else
 	{
-		if (InteractComp)
-		{
-			InteractComp->Label = Label;
-		}
-
-		UE_LOG(LogHelloUE, Warning, TEXT("[Pickup] %s 没有指定 PickupData，先用手填的 Label「%s」"),
+		UE_LOG(LogHelloUE, Warning, TEXT("[Pickup] %s 没有指定 PickupData / PickupRow，先用手填的 Label「%s」"),
 			*GetName(), *Label);
 	}
 
@@ -81,9 +80,50 @@ void AInteractBox::BeginPlay()
 	}
 }
 
+bool AInteractBox::HasPickupSource() const
+{
+	return PickupData != nullptr || !PickupRow.IsNull();
+}
+
+FString AInteractBox::ResolveDisplayName() const
+{
+	if (PickupData)
+	{
+		return PickupData->DisplayName.ToString();
+	}
+
+	if (!PickupRow.IsNull())
+	{
+		if (const FHelloPickupRow* Row = PickupRow.GetRow<FHelloPickupRow>(TEXT("ResolveDisplayName")))
+		{
+			return Row->DisplayName.ToString();
+		}
+	}
+
+	return Label;
+}
+
+int32 AInteractBox::ResolveScore() const
+{
+	if (PickupData)
+	{
+		return PickupData->Score;
+	}
+
+	if (!PickupRow.IsNull())
+	{
+		if (const FHelloPickupRow* Row = PickupRow.GetRow<FHelloPickupRow>(TEXT("ResolveScore")))
+		{
+			return Row->Score;
+		}
+	}
+
+	return 0;
+}
+
 void AInteractBox::HandleInteracted(AActor* InInstigator)
 {
-	if (!PickupData)
+	if (!HasPickupSource())
 	{
 		return;
 	}
@@ -98,7 +138,7 @@ void AInteractBox::HandleInteracted(AActor* InInstigator)
 		return;
 	}
 
-	PS->AddCollectedScore(PickupData->Score);
+	PS->AddCollectedScore(ResolveScore());
 
 	// 通知全局状态：又收集了一个（达标时它会结束比赛）
 	if (AHelloGameState* GS = GetWorld() ? GetWorld()->GetGameState<AHelloGameState>() : nullptr)
