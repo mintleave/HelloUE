@@ -69,6 +69,9 @@ public:
 	/** 是否指定了任一道具数据 */
 	bool HasPickupSource() const;
 
+	/** W11 D4：解析颜色（DataAsset 或 DataTable 的 TintColor） */
+	FLinearColor ResolveTintColor() const;
+
 	/** 缩小到消失用多久（秒）。0 表示瞬间消失 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup|Feedback")
 	float ShrinkDuration = 0.25f;

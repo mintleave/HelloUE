@@ -7,6 +7,7 @@
 #include "HelloPlayerState.h"
 #include "InteractComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
 #include "PickupDataAsset.h"
 #include "PickupTableRow.h"
 #include "Sound/SoundBase.h"
@@ -26,6 +27,13 @@ AInteractBox::AInteractBox()
 	if (CubeMesh.Succeeded())
 	{
 		Mesh->SetStaticMesh(CubeMesh.Object);
+	}
+
+	// W11 D4：换成带"Color"参数的材质，才能按 TintColor 上色
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> ShapeMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial"));
+	if (ShapeMaterial.Succeeded())
+	{
+		Mesh->SetMaterial(0, ShapeMaterial.Object);
 	}
 
 	Mesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -51,6 +59,13 @@ void AInteractBox::BeginPlay()
 	if (InteractComp)
 	{
 		InteractComp->Label = ResolvedName;
+	}
+
+	// W11 D4：按 TintColor 上色（材质参数 "Color"）
+	const FLinearColor Tint = ResolveTintColor();
+	if (Mesh)
+	{
+		Mesh->SetVectorParameterValueOnMaterials(TEXT("Color"), FVector(Tint.R, Tint.G, Tint.B));
 	}
 
 	if (HasPickupSource())
@@ -119,6 +134,24 @@ int32 AInteractBox::ResolveScore() const
 	}
 
 	return 0;
+}
+
+FLinearColor AInteractBox::ResolveTintColor() const
+{
+	if (PickupData)
+	{
+		return PickupData->TintColor;
+	}
+
+	if (!PickupRow.IsNull())
+	{
+		if (const FHelloPickupRow* Row = PickupRow.GetRow<FHelloPickupRow>(TEXT("ResolveTintColor")))
+		{
+			return Row->TintColor;
+		}
+	}
+
+	return FLinearColor::White;
 }
 
 void AInteractBox::HandleInteracted(AActor* InInstigator)
