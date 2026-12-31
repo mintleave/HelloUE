@@ -15,3 +15,4 @@ desktop.ini
 # W12 打包产物（944MB，不进仓库）
 Build/
 pack_*.log
+BuildShipping/
