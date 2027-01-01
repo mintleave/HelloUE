@@ -7,7 +7,7 @@
 
 DECLARE_LOG_CATEGORY_EXTERN(LogHelloUE, Log, All);
 
-class FHelloUEMoudule : public FDefaultGameModuleImpl
+class FHelloUEModule : public FDefaultGameModuleImpl
 {
 public:
 	virtual void StartupModule() override;
